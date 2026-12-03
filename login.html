@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Acesso do Editor | Guia Pensi</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estiloGuia.css">
+<style>
+.gp-login-wrap{max-width:760px;margin:48px auto;padding:0 20px}
+.gp-login-card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:32px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.gp-login-card h1{font-size:32px;letter-spacing:-1px;margin:0 0 8px}
+.gp-login-sub{color:#555;margin:0 0 24px}
+.gp-login-form label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+.gp-login-form input{width:100%;padding:12px 14px;border:1px solid #ccc;border-radius:8px;background:#fff;font:inherit}
+.gp-login-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.gp-login-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#777;font-size:13px}
+.gp-login-divider::before,.gp-login-divider::after{content:"";flex:1;border-top:1px solid #e2e2e2}
+.gp-login-err{margin-top:14px;padding:12px 14px;border-radius:8px;background:#fde2e0;color:#a50e0e;font-size:14px;font-weight:700}
+.gp-login-ok{margin-top:14px;padding:12px 14px;border-radius:8px;background:#e6f4ea;color:#1a7f37;font-size:14px;font-weight:700}
+.gp-pages-list{display:grid;gap:10px;margin:20px 0}
+.gp-page-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#fbfaf7;border:1px solid #ddd;border-radius:10px;flex-wrap:wrap}
+.gp-page-row strong{font-size:15px}
+.gp-page-row span{display:block;font-size:12px;color:#666}
+.gp-page-btns{display:flex;gap:8px;flex-wrap:wrap}
+.gp-page-btns a{padding:9px 14px;border-radius:7px;font-size:13px;font-weight:700;border:1px solid #222}
+.gp-page-btns a.edit{background:#ffcf00;color:#222;border-color:#ffcf00}
+.gp-page-btns a.view{background:#fff;color:#222}
+.gp-btn-google{width:100%;justify-content:center;background:#fff;color:#222;border:2px solid #222}
+.gp-btn-google:hover{background:#fff5bc}
+.gp-drive-box{margin:18px 0;padding:16px 18px;border-radius:12px;border:1px solid #ddd;background:#fff7d6}
+.gp-drive-box.ok{background:#e6f4ea;border-color:#b7dfc2}
+.gp-drive-box p{margin:6px 0;font-size:13px}
+.gp-drive-box code{background:#fff;padding:2px 6px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body id="topo" data-gp-page="login">
+<div id="gp-root">
+<header>
+<nav class="wrap" aria-label="Navegação do editor">
+<a class="brand" href="index.html" target="_self"><img src="https://pensi.com.br/wp-content/uploads/2025/06/download-1-1.png" alt="Pensi"><span>Guia Pensi<br>Área do Editor</span></a>
+<div class="links">
+<a class="btn" href="index.html" target="_self">Voltar ao guia</a>
+</div>
+</nav>
+</header>
+
+<main id="conteudo" class="gp-login-wrap">
+<div class="gp-login-card">
+
+<div id="gpLoginBox">
+  <h1>Entrar como editor</h1>
+  <p class="gp-login-sub">Faça login com uma conta autorizada para liberar os botões de editar páginas e enviar arquivos no Guia Pensi.</p>
+
+  <button type="button" id="gpBtnGoogle" class="btn gp-btn-google">Entrar com conta Google</button>
+
+  <div id="gpLoginMsg" class="gp-login-err" hidden></div>
+</div>
+
+<div id="gpPanelBox" hidden>
+  <h1>Painel do Editor</h1>
+  <p class="gp-login-sub">Conectado como <strong id="gpUserEmail"></strong>. Escolha uma página para visualizar ou editar. Ao abrir qualquer página, os botões <b>Editar página</b> e <b>Upload</b> aparecerão no canto inferior direito.</p>
+
+  <div id="gpDriveBox" class="gp-drive-box" hidden></div>
+
+  <div id="gpPagesList" class="gp-pages-list"></div>
+
+  <div class="gp-login-actions">
+    <a id="gpGoRedirect" class="btn" href="index.html" target="_self" hidden>Voltar para a página anterior</a>
+    <button type="button" id="gpBtnLogout" class="btn light">Sair da conta</button>
+  </div>
+</div>
+
+</div>
+</main>
+</div>
+
+<script src="gp-firebase-config.js"></script>
+<script src="gp-app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+
+  function safeRedirectUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var r = params.get('redirect') || '';
+    if (r && r.charAt(0) === '/' && r.indexOf('//') !== 0) return r;
+    return '';
+  }
+
+  function showMsg(msg, ok) {
+    var box = $('gpLoginMsg');
+    if (!msg) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false;
+    box.className = ok ? 'gp-login-ok' : 'gp-login-err';
+    box.textContent = msg;
+  }
+
+  function renderPages() {
+    var list = $('gpPagesList');
+    var pages = (window.GP_CONFIG && window.GP_CONFIG.pages) || [];
+    list.innerHTML = '';
+    pages.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'gp-page-row';
+      var info = document.createElement('div');
+      var title = document.createElement('strong');
+      title.textContent = p.title;
+      var path = document.createElement('span');
+      path.textContent = p.path;
+      info.appendChild(title);
+      info.appendChild(path);
+
+      var btns = document.createElement('div');
+      btns.className = 'gp-page-btns';
+
+      var view = document.createElement('a');
+      view.className = 'view';
+      view.href = p.path;
+      view.target = '_self';
+      view.textContent = 'Abrir página';
+
+      var edit = document.createElement('a');
+      edit.className = 'edit';
+      edit.href = p.path + '?editar=1';
+      edit.target = '_self';
+      edit.textContent = 'Editar página';
+
+      btns.appendChild(view);
+      btns.appendChild(edit);
+      row.appendChild(info);
+      row.appendChild(btns);
+      list.appendChild(row);
+    });
+  }
+
+  function renderDriveBox() {
+    var box = $('gpDriveBox');
+    var user = window.GP_API && window.GP_API.getUser();
+    if (!box || !user) return;
+    box.hidden = false;
+    box.className = 'gp-drive-box';
+    box.innerHTML = '<p>Verificando conexão com Google Drive...</p>';
+
+    user.getIdToken().then(function (token) {
+      return fetch('/api/drive?action=status', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); });
+    }).then(function (res) {
+      if (!res.ok) throw new Error((res.data && res.data.error) || 'Falha ao verificar status do Drive.');
+      var d = res.data;
+      if (d.hasRefreshToken) {
+        box.className = 'gp-drive-box ok';
+        box.innerHTML = '<strong>Google Drive conectado (OAuth2)</strong>' +
+          '<p>Os uploads de fotos e PDFs vão direto para a pasta configurada usando sua conta Google autorizada.</p>' +
+          '<button type="button" id="gpBtnDriveReconnect" class="btn light" style="padding:8px 14px;font-size:12px;margin-top:6px">Reconectar conta Google Drive</button>';
+      } else {
+        var redirectUri = window.location.origin + '/api/drive';
+        box.className = 'gp-drive-box';
+        box.innerHTML = '<strong>Falta autorizar o acesso ao Google Drive (1 vez)</strong>' +
+          '<p>Antes de clicar no botão abaixo, garanta no Google Cloud Console (Credenciais → Cliente OAuth Web) que esta URL está em <b>URIs de redirecionamento autorizados</b>:<br><code>' + redirectUri + '</code></p>' +
+          '<button type="button" id="gpBtnDriveConnect" class="btn" style="padding:10px 16px;font-size:13px;margin-top:8px">Conectar Google Drive agora</button>';
+      }
+
+      var btn = $('gpBtnDriveConnect') || $('gpBtnDriveReconnect');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          btn.textContent = 'Abrindo autorização...';
+          window.GP_API.getUser().getIdToken().then(function (token) {
+            var redirectUri = window.location.origin + '/api/drive';
+            return fetch('/api/drive?action=oauthStart&redirectUri=' + encodeURIComponent(redirectUri), {
+              headers: { 'Authorization': 'Bearer ' + token }
+            }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); });
+          }).then(function (r) {
+            if (!r.ok || !r.data.authUrl) throw new Error((r.data && r.data.error) || 'Erro ao iniciar OAuth2.');
+            window.location.assign(r.data.authUrl);
+          }).catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = 'Conectar Google Drive agora';
+            alert(err && err.message ? err.message : String(err));
+          });
+        });
+      }
+    }).catch(function (e) {
+      box.className = 'gp-drive-box';
+      box.innerHTML = '<strong>Drive:</strong> ' + (e && e.message ? e.message : 'rode com npm start ou na Vercel para conectar o Drive.');
+    });
+  }
+
+  function updateView() {
+    var api = window.GP_API;
+    if (!api) return;
+    var ok = api.isAuthorized();
+    var user = api.getUser();
+    $('gpLoginBox').hidden = ok;
+    $('gpPanelBox').hidden = !ok;
+    if (ok && user) {
+      $('gpUserEmail').textContent = user.email || '';
+      renderDriveBox();
+      renderPages();
+      var redir = safeRedirectUrl();
+      var goBtn = $('gpGoRedirect');
+      if (redir) {
+        goBtn.href = redir;
+        goBtn.hidden = false;
+      } else {
+        goBtn.hidden = true;
+      }
+    }
+  }
+
+  function initLogin() {
+    updateView();
+
+    $('gpBtnGoogle').addEventListener('click', function () {
+      showMsg('', false);
+      window.GP_API.loginGoogle().then(function () {
+        var redir = safeRedirectUrl();
+        if (redir) { window.location.assign(redir); return; }
+        updateView();
+      }).catch(function (e) {
+        var msg = (e && e.message) ? e.message : 'Falha ao entrar com Google.';
+        if (e && e.code === 'auth/unauthorized-domain') {
+          msg = 'Domínio "' + (window.location.hostname || 'local') + '" não autorizado no Firebase. Adicione este domínio em Firebase Console > Authentication > Settings > Authorized domains (ou entre com E-mail e Senha abaixo).';
+        }
+        showMsg(msg, false);
+      });
+    });
+
+    $('gpFormEmail').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      showMsg('', false);
+      var email = $('gpEmail').value;
+      var senha = $('gpSenha').value;
+      window.GP_API.loginEmail(email, senha).then(function () {
+        var redir = safeRedirectUrl();
+        if (redir) { window.location.assign(redir); return; }
+        updateView();
+      }).catch(function (e) {
+        showMsg(e && e.message ? e.message : 'E-mail ou senha inválidos.', false);
+      });
+    });
+
+    $('gpBtnLogout').addEventListener('click', function () {
+      window.GP_API.logout().then(function () {
+        updateView();
+      });
+    });
+
+    document.addEventListener('gp:auth', updateView);
+  }
+
+  if (window.GP_WHEN_READY) {
+    window.GP_WHEN_READY(initLogin);
+  } else {
+    document.addEventListener('gp:ready', initLogin);
+  }
+})();
+</script>
+</body>
+</html>

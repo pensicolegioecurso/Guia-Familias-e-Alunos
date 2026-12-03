@@ -1,0 +1,14 @@
+{
+  "name": "guia-pensi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Guia Pensi migrado do Google Sites/Apps Script para Vercel + Firebase + Google Drive API",
+  "scripts": {
+    "start": "node dev-server.js",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.1",
+    "googleapis": "^144.0.0"
+  }
+}

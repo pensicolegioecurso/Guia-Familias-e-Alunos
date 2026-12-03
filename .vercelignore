@@ -1,0 +1,4 @@
+.env
+.gitignore
+firestore.rules
+dev-server.js

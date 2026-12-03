@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário escolar | Guia Pensi</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estiloGuia.css">
+<style>
+.guide-head .crumb{font-size:13px;color:#333;margin:0 0 18px}
+.guide-head .crumb a{text-decoration:underline}
+.guide-head .section-id{font-size:12px;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin:0 0 8px}
+.guide-head h1{font-size:clamp(36px,5vw,58px);line-height:1.06;letter-spacing:-2px;margin:0 0 14px}
+.guide-head p{max-width:560px;color:#333;margin:0}
+.guide-body{padding-top:34px;padding-bottom:70px}
+.chooser label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+.chooser select{display:block;width:100%;padding:13px 15px;border:2px solid #222;border-radius:9px;background:#fff;font:700 16px Arial,sans-serif;color:#202020}
+.calendar-view{margin-top:18px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:18px}
+.calendar-view:empty{display:none}
+.calendar-view img{max-width:100%;height:auto;border-radius:10px;display:block}
+.cal-btn{display:inline-block;padding:12px 18px;border-radius:9px;background:#ffcf00;color:#222;font:700 14px Arial,sans-serif;text-decoration:none;margin-right:10px}
+.cal-btn-sec{background:#fff;border:2px solid #222}
+.cal-pdf canvas{display:block;width:100%;height:auto;margin:0 0 12px;border:1px solid #e5e2da;border-radius:8px;background:#fff}
+.calendar-view .cal-abrir{display:inline-block;margin-top:12px;text-decoration:underline;font-weight:700;font-size:14px}
+details{background:#fff;border:1px solid #e5e2da;border-radius:14px;padding:18px 20px;margin-bottom:20px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{color:#555;font-size:15px}
+details .guide-link{display:inline-block;margin-top:14px;text-decoration:underline;font-weight:700}
+.guide-source{font-size:12px;color:#666;margin-top:20px}
+.back{display:inline-block;margin-top:26px;text-decoration:underline}
+
+/* Cartão do calendário */
+.cal-card{background:#fff;border:1px solid #e5e2da;border-radius:18px;padding:28px;margin-bottom:20px}
+.cal-card small{display:block;font-size:12px;color:#222;margin-bottom:10px}
+#calendar-title{font-size:34px;line-height:1.1;letter-spacing:-1px;margin:26px 0 10px}
+#calendar-title:empty{display:none}
+#calendario-container section label{display:block;font-weight:700;font-size:15px;margin-top:6px}
+#calendario-container select.cal-turma{display:block;width:100%;margin-top:8px;padding:13px 15px;border:2px solid #222;border-radius:9px;background:#fff;font:700 16px Arial,sans-serif;color:#202020}
+.cal-vazio{font-size:14px;color:#888;margin:10px 0 0}
+
+/* --- ESTILOS DO VISUALIZADOR DE PDF CUSTOMIZADO --- */
+.cal-viewer {
+  position: relative;
+  background: #f4f4f4;
+  border: 1px solid #e5e2da;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.cal-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  cursor: grab;
+  user-select: none;
+}
+.cal-scroll:active { cursor: grabbing; }
+.cal-scroll canvas {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+  display: block;
+}
+.cal-tools {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(34, 34, 34, 0.9);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 30px;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+}
+.cal-tools span { padding: 0 4px; }
+.cal-tools button {
+  background: transparent;
+  color: #fff;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.cal-tools button:hover { background: rgba(255,255,255,0.2); }
+.cal-tools button:focus { outline: none; }
+.cal-tools button#calZoom { font-size: 12px; width: auto; padding: 0 8px; border-radius: 12px; }
+
+/* Botão flutuante (só autorizados) */
+#btnAdminCalendario{display:none;position:fixed;left:18px;bottom:18px;z-index:9999;padding:12px 18px;background:#ffcf00;color:#222;border:2px solid #222;border-radius:999px;font:700 14px Arial,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#btnAdminCalendario.on{display:inline-block}
+#btnAdminCalendario:hover{background:#ffd83a}
+@media(max-width:640px){#btnAdminCalendario{left:12px;bottom:12px;padding:10px 14px;font-size:13px}}
+
+/* Painel admin */
+#adminCalendario{display:none;margin:60px 0 20px;border:2px solid #222;border-radius:14px;background:#fff;padding:24px}
+#adminCalendario.on{display:block}
+#adminCalendario h3{margin:0 0 6px;font-size:20px}
+#adminCalendario .adm-help{color:#555;font-size:13px;margin:0 0 18px}
+#adminCalendario fieldset{border:1px solid #ddd;border-radius:10px;padding:16px;margin-bottom:16px}
+#adminCalendario legend{font-weight:700;font-size:14px;padding:0 8px}
+#adminCalendario label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}
+#adminCalendario input[type=text], #adminCalendario select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;background:#fff;font:13px Arial,sans-serif}
+#adminCalendario button{padding:10px 14px;border:0;border-radius:8px;background:#222;color:#fff;font:700 13px Arial,sans-serif;cursor:pointer;margin-top:8px}
+#adminCalendario button.adm-primary{background:#ffcf00;color:#222}
+#adminCalendario button.adm-danger{background:#fde2e0;color:#a50e0e}
+#adminCalendario button:disabled{opacity:.5;cursor:default}
+#adminCalendario .adm-status{font-size:12px;margin-top:10px;min-height:18px;color:#555}
+#adminCalendario .adm-status.ok{color:#0a7a2f}
+#adminCalendario .adm-status.err{color:#a50e0e}
+#adminCalendario .adm-preview{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#eee;margin-top:10px;display:none}
+#adminCalendario .adm-preview.on{display:block}
+#adminCalendario .adm-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;margin-top:8px;border:1px solid #eee;padding:8px;border-radius:8px}
+#adminCalendario .adm-item{display:flex;align-items:center;gap:10px;padding:8px;background:#f9f9f9;border-radius:6px}
+#adminCalendario .adm-item .nome{flex:1;font-weight:700;font-size:13px}
+#adminCalendario .adm-item button{margin:0;padding:6px 10px;font-size:11px;background:#a50e0e}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.adm-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body id="topo" data-gp-page="calendario">
+<div id="gp-root">
+
+<div data-gp-include="topo"></div>
+
+<main id="conteudo" class="guide">
+
+<div class="guide-head" data-gp-section>
+<div class="guide-width">
+<p class="crumb"><a href="index.html" target="_self">Guia Pensi</a> / Famílias e alunos</p>
+<h1>Calendário escolar</h1>
+<p>Escolha a unidade e a turma para ver o calendário que orienta a sua rotina.</p>
+</div>
+</div>
+
+<div class="guide-width guide-body">
+
+<!-- Cartão: unidade + título + turmas -->
+<div class="cal-card" data-gp-section>
+  <div class="chooser">
+    <label for="unidade-guia">Qual é a sua unidade?</label>
+    <select id="unidade-guia">
+      <option value="">Escolha sua unidade</option>
+    </select>
+  </div>
+
+  <div aria-live="polite">
+    <h2 id="calendar-title"></h2>
+    <div id="calendario-container"></div>
+  </div>
+</div>
+
+<!-- Bloco "Consultar a referência anual da rede" — textos e link editáveis pelo admin -->
+<details id="cal-referencia" data-gp-section>
+  <summary id="cal-ref-titulo">Consultar a referência anual da rede</summary>
+  <p id="cal-ref-texto">O Guia do Aluno reúne na página 37 os calendários anuais por cidade. Para feriados locais e datas de provas, consulte o documento da sua unidade e turma acima.</p>
+  <a id="cal-ref-link" class="guide-link" href="calendario.html" target="_self">Abrir índice anual de 2026 (PDF) →</a>
+</details>
+
+
+
+<a class="back" href="index.html" target="_self">← Voltar aos assuntos</a>
+
+<!-- ============================================================
+     PAINEL DE ADMINISTRAÇÃO (só e-mails autorizados)
+     ============================================================ -->
+<section id="adminCalendario" aria-label="Administração do calendário">
+<h3>Administração · Calendário escolar</h3>
+<p class="adm-help">Só aparece para os e-mails autorizados. Gerencie unidades, turmas, textos e o bloco de referência. Envie o calendário (imagem ou PDF) e associe ao nome da turma.</p>
+
+<!-- Textos do calendário -->
+<fieldset>
+  <legend>Textos exibidos no calendário</legend>
+  <p class="adm-help" style="margin:0 0 10px">
+    Use <b>{unidade}</b> para inserir automaticamente o nome da unidade.
+    Deixe em branco para usar o texto padrão.
+  </p>
+  <label for="admCalTxtTitulo">Título grande</label>
+  <input type="text" id="admCalTxtTitulo"
+         placeholder="Calendário 2026 · {unidade}">
+
+  <label for="admCalTxtRef">Subtítulo (linha pequena)</label>
+  <input type="text" id="admCalTxtRef"
+         placeholder="Calendário de referência · {unidade}">
+
+  <button type="button" id="admCalSalvarTextos" class="adm-primary"
+          style="margin-top:12px">Aplicar textos</button>
+  <button type="button" id="admCalResetTextos"
+          style="margin-top:12px">Restaurar padrão</button>
+  <div id="admCalStatusTextos" class="adm-status" role="status"></div>
+</fieldset>
+
+<!-- Bloco "Consultar a referência anual da rede" -->
+<fieldset>
+  <legend>Bloco “Consultar a referência anual da rede”</legend>
+  <p class="adm-help" style="margin:0 0 10px">
+    Edite o título do bloco recolhível, o texto explicativo e o link.
+    Deixe um campo em branco para usar o conteúdo padrão.
+  </p>
+
+  <label for="admCalRefTitulo">Título do bloco (summary)</label>
+  <input type="text" id="admCalRefTitulo"
+         placeholder="Consultar a referência anual da rede">
+
+  <label for="admCalRefTexto">Texto explicativo (aceita &lt;br&gt; para quebras)</label>
+  <input type="text" id="admCalRefTexto"
+         placeholder="O Guia do Aluno reúne na página 37...">
+
+  <label for="admCalRefLinkLabel">Texto do link</label>
+  <input type="text" id="admCalRefLinkLabel"
+         placeholder="Abrir índice anual de 2026 (PDF) →">
+
+  <label for="admCalRefLinkUrl">Endereço do link (URL completo ou #secao)</label>
+  <input type="text" id="admCalRefLinkUrl"
+         placeholder="https://...">
+
+  <button type="button" id="admCalSalvarRef" class="adm-primary"
+          style="margin-top:12px">Aplicar bloco de referência</button>
+  <button type="button" id="admCalResetRef"
+          style="margin-top:12px">Restaurar padrão</button>
+  <div id="admCalStatusRef" class="adm-status" role="status"></div>
+</fieldset>
+
+<div class="adm-grid">
+  <!-- Coluna 1: Unidades -->
+  <fieldset>
+    <legend>Unidades</legend>
+    <select id="admCalUnidade"></select>
+    <div style="display:flex; gap:8px; margin-top:8px">
+      <input type="text" id="admCalNovaUnidade" placeholder="Nova unidade" style="flex:1">
+      <button type="button" id="admCalAddUnidade" class="adm-primary">Add</button>
+      <button type="button" id="admCalRemUnidade" class="adm-danger">Remover</button>
+    </div>
+    <div id="admCalStatusUnidade" class="adm-status"></div>
+  </fieldset>
+
+  <!-- Coluna 2: Turmas da Unidade -->
+  <fieldset>
+    <legend>Turmas / Segmentos</legend>
+    <label>Adicionar Turma</label>
+    <input type="text" id="admCalNovaTurma" placeholder="Nome da turma (ex: 6º ao 8º ano)">
+    <label>Upload de Imagem ou PDF (opcional)</label>
+    <input type="file" id="admCalTurmaFile" accept="image/*,application/pdf,.pdf">
+    <img id="admCalTurmaPreview" class="adm-preview" alt="Prévia">
+    <button type="button" id="admCalAddTurma" class="adm-primary" style="width:100%">Adicionar Turma</button>
+
+    <label>Turmas Cadastradas</label>
+    <div class="adm-list" id="admCalListaTurmas"></div>
+    <div id="admCalStatusTurma" class="adm-status"></div>
+  </fieldset>
+</div>
+
+<button id="admCalPublicar" type="button" class="adm-primary" style="margin-top:20px; width:100%; padding:15px; font-size:15px">Publicar todas as alterações no site</button>
+<div id="admCalStatusPub" class="adm-status" role="status"></div>
+</section>
+
+</div>
+</main>
+
+<button id="btnAdminCalendario" type="button" aria-label="Abrir ou fechar a administração do calendário">📅 Gerenciar calendário</button>
+
+<div data-gp-include="rodape"></div>
+
+</div>
+
+<script src="gp-firebase-config.js"></script>
+<script src="gp-app.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var PAGE = document.body.getAttribute('data-gp-page') || 'calendario';
+
+  var DATA = {
+    unidades: [],
+    textos: {}
+  };
+
+  var adminLigado = false;
+  var uniSelecionadaId = null;
+  var arquivosPendentes = { turmaImg: null };
+
+  var TXT_PADRAO = {
+    titulo: 'Calendário 2026 · {unidade}',
+    referencia: 'Calendário de referência · {unidade}',
+    refTitulo: 'Consultar a referência anual da rede',
+    refTexto: 'O Guia do Aluno reúne na página 37 os calendários anuais por cidade. Para feriados locais e datas de provas, consulte o documento da sua unidade e turma acima.',
+    refLinkLabel: 'Abrir índice anual de 2026 (PDF) →',
+    refLinkUrl: ''
+  };
+
+  function $(id){return document.getElementById(id);}
+  function call(name){
+    var args = Array.prototype.slice.call(arguments,1);
+    if (!window.GP_API || typeof window.GP_API[name] !== 'function') {
+      return Promise.reject(new Error('API indisponível: ' + name));
+    }
+    return Promise.resolve(window.GP_API[name].apply(window.GP_API, args));
+  }
+  function readB64(file){
+    return new Promise(function(resolve,reject){
+      var r = new FileReader();
+      r.onload = function(){ var s=String(r.result); resolve(s.slice(s.indexOf(',')+1)); };
+      r.onerror = function(){ reject(new Error('Falha ao ler o arquivo.')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function setStatus(el, msg, kind){
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'adm-status' + (kind ? ' ' + kind : '');
+  }
+  function gerarId() { return Math.random().toString(36).substr(2, 9); }
+  function ehPdf(f){ return f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')); }
+
+  // ---- Textos configuráveis ----
+  function textoConfig(chave, padrao) {
+    var t = DATA && DATA.textos && DATA.textos[chave];
+    return (typeof t === 'string' && t.trim()) ? t : padrao;
+  }
+  function aplicarUnidade(txt, nomeUnidade) {
+    return String(txt).replace(/\{unidade\}/gi, nomeUnidade || '');
+  }
+
+  // ---- Bloco "Consultar a referência anual da rede" ----
+  function aplicarBlocoReferencia() {
+    var tituloEl = $('cal-ref-titulo');
+    var textoEl  = $('cal-ref-texto');
+    var linkEl   = $('cal-ref-link');
+    if(!tituloEl || !textoEl || !linkEl) return;
+
+    var titulo = textoConfig('refTitulo', TXT_PADRAO.refTitulo);
+    var texto  = textoConfig('refTexto', TXT_PADRAO.refTexto);
+    var rotulo = textoConfig('refLinkLabel', TXT_PADRAO.refLinkLabel);
+
+    var urlAtual = DATA.textos && DATA.textos.refLinkUrl;
+    var url = (typeof urlAtual === 'string' && urlAtual.trim()) ? urlAtual.trim() : linkEl.getAttribute('href') || '';
+
+    tituloEl.textContent = titulo;
+
+    textoEl.innerHTML = String(texto)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+
+    linkEl.textContent = rotulo;
+    if(url){
+      linkEl.setAttribute('href', url);
+      linkEl.setAttribute('target', '_self');
+      linkEl.removeAttribute('rel');
+    }
+  }
+
+  // ==========================================
+  // 1. RENDERIZAÇÃO DO SITE PÚBLICO
+  // ==========================================
+  function renderPublico() {
+    var selUni = $('unidade-guia');
+    var atual = selUni.value;
+
+    selUni.innerHTML = '<option value="">Escolha sua unidade</option>';
+    DATA.unidades.forEach(function(uni) {
+      var opt = document.createElement('option');
+      opt.value = uni.id;
+      opt.textContent = uni.nome;
+      selUni.appendChild(opt);
+    });
+
+    var existe = DATA.unidades.some(function(u){ return u.id === atual; });
+    selUni.value = existe ? atual : (DATA.unidades[0] ? DATA.unidades[0].id : '');
+
+    selUni.onchange = function() {
+      renderCalendario(selUni.value);
+    };
+
+    renderCalendario(selUni.value);
+    aplicarBlocoReferencia();
+  }
+
+function carregarPdfJs() {
+  return new Promise(function(resolve, reject) {
+    if (window.pdfjsLib) { resolve(window.pdfjsLib); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = function() {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = function() { reject(new Error('Não foi possível carregar o leitor de PDF.')); };
+    document.head.appendChild(s);
+  });
+}
+
+function botoesPdf(view, url, nome) {
+  var abrir = document.createElement('a');
+  abrir.href = url;
+  abrir.target = '_self';
+  abrir.className = 'cal-btn';
+  abrir.textContent = 'Abrir PDF →';
+  view.appendChild(abrir);
+
+  var baixar = document.createElement('a');
+  baixar.href = url;
+  baixar.download = 'calendario-' + nome + '.pdf';
+  baixar.className = 'cal-btn cal-btn-sec';
+  baixar.textContent = 'Baixar ↓';
+  view.appendChild(baixar);
+}
+
+function desenharPdf(view, bytes, turma, url) {
+  return carregarPdfJs().then(function(pdfjsLib) {
+    return pdfjsLib.getDocument({ data: bytes }).promise;
+  }).then(function(pdf) {
+    var tarefas = [];
+    for (var n = 1; n <= pdf.numPages; n++) tarefas.push(pdf.getPage(n));
+    return Promise.all(tarefas);
+  }).then(function(paginas) {
+    view.innerHTML = '';
+
+    var topo = document.createElement('div');
+    topo.style.margin = '0 0 12px';
+    var abrir = document.createElement('a');
+    abrir.className = 'cal-abrir';
+    abrir.style.margin = '0 18px 0 0';
+    abrir.href = url; abrir.target = '_self';
+    abrir.textContent = 'Abrir calendário →';
+    var baixar = document.createElement('a');
+    baixar.className = 'cal-abrir';
+    baixar.style.margin = '0';
+    baixar.href = url; baixar.download = 'calendario-' + turma.nome + '.pdf';
+    baixar.textContent = 'Baixar ↓';
+    topo.appendChild(abrir); topo.appendChild(baixar);
+    view.appendChild(topo);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'cal-viewer';
+    var scroller = document.createElement('div');
+    scroller.className = 'cal-scroll';
+    wrap.appendChild(scroller);
+
+    var tools = document.createElement('div');
+    tools.className = 'cal-tools';
+    tools.innerHTML =
+      '<span id="calPag">Página 1 / ' + paginas.length + '</span>' +
+      '<button type="button" id="calMenos" aria-label="Diminuir zoom">−</button>' +
+      '<button type="button" id="calZoom" aria-label="Ajustar à largura" style="width:auto;padding:0 10px;font-size:14px">100%</button>' +
+      '<button type="button" id="calMais" aria-label="Aumentar zoom">+</button>';
+    wrap.appendChild(tools);
+    view.appendChild(wrap);
+
+    var zoom = 1, MIN = 0.5, MAX = 5, token = 0;
+    var baseVps = paginas.map(function(p) { return p.getViewport({ scale: 1 }); });
+    var canvases = [];
+
+    function larguraBase() { return Math.max(scroller.clientWidth, 280); }
+
+    paginas.forEach(function(p, i) {
+      var c = document.createElement('canvas');
+      scroller.appendChild(c);
+      canvases.push(c);
+    });
+
+    function dimensionar() {
+      var w = larguraBase() * zoom;
+      canvases.forEach(function(c, i) {
+        c.style.width = w + 'px';
+        c.style.height = (w * baseVps[i].height / baseVps[i].width) + 'px';
+      });
+    }
+
+    function renderizar() {
+      var meu = ++token;
+      var cssW = larguraBase() * zoom;
+      var ratio = Math.max(window.devicePixelRatio || 1, 2);
+
+      var maxLado = 4096;
+      if (cssW * ratio > maxLado) ratio = maxLado / cssW;
+      if (ratio < 1) ratio = 1;
+
+      var cadeia = Promise.resolve();
+      paginas.forEach(function(page, i) {
+        cadeia = cadeia.then(function() {
+          if (meu !== token) return;
+          var escala = (cssW / baseVps[i].width) * ratio;
+          var vp = page.getViewport({ scale: escala });
+
+          if (vp.width * vp.height > 16000000) {
+            escala *= Math.sqrt(16000000 / (vp.width * vp.height));
+            vp = page.getViewport({ scale: escala });
+          }
+
+          var novo = document.createElement('canvas');
+          novo.width = Math.floor(vp.width);
+          novo.height = Math.floor(vp.height);
+          return page.render({ canvasContext: novo.getContext('2d'), viewport: vp }).promise.then(function() {
+            if (meu !== token) return;
+            novo.style.width = canvases[i].style.width;
+            novo.style.height = canvases[i].style.height;
+            scroller.replaceChild(novo, canvases[i]);
+            canvases[i] = novo;
+          });
+        });
+      });
+      return cadeia;
+    }
+
+    function aplicarZoom(novo) {
+      novo = Math.min(MAX, Math.max(MIN, novo));
+      if (novo === zoom) return;
+
+      var cx = (scroller.scrollLeft + scroller.clientWidth / 2) / Math.max(scroller.scrollWidth, 1);
+      var cy = (scroller.scrollTop + scroller.clientHeight / 2) / Math.max(scroller.scrollHeight, 1);
+
+      zoom = novo;
+      dimensionar();
+      scroller.scrollLeft = cx * scroller.scrollWidth - scroller.clientWidth / 2;
+      scroller.scrollTop = cy * scroller.scrollHeight - scroller.clientHeight / 2;
+      document.getElementById('calZoom').textContent = Math.round(zoom * 100) + '%';
+
+      clearTimeout(aplicarZoom.t);
+      aplicarZoom.t = setTimeout(renderizar, 120);
+    }
+
+    document.getElementById('calMais').onclick = function() { aplicarZoom(zoom * 1.25); };
+    document.getElementById('calMenos').onclick = function() { aplicarZoom(zoom / 1.25); };
+    document.getElementById('calZoom').onclick = function() { aplicarZoom(1); };
+
+    scroller.addEventListener('wheel', function(ev) {
+      if (!ev.ctrlKey) return;
+      ev.preventDefault();
+      aplicarZoom(zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
+    }, { passive: false });
+
+    var arrastando = false, ox = 0, oy = 0, sx = 0, sy = 0;
+    scroller.addEventListener('mousedown', function(ev) {
+      arrastando = true; ox = ev.clientX; oy = ev.clientY;
+      sx = scroller.scrollLeft; sy = scroller.scrollTop;
+      scroller.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mouseup', function() {
+      arrastando = false; scroller.style.cursor = 'grab';
+    });
+    window.addEventListener('mousemove', function(ev) {
+      if (!arrastando) return;
+      scroller.scrollLeft = sx - (ev.clientX - ox);
+      scroller.scrollTop = sy - (ev.clientY - oy);
+    });
+
+    scroller.addEventListener('scroll', function() {
+      var ref = scroller.scrollTop + scroller.clientHeight / 3;
+      var atual = 1;
+      canvases.forEach(function(c, i) { if (c.offsetTop <= ref) atual = i + 1; });
+      document.getElementById('calPag').textContent = 'Página ' + atual + ' / ' + paginas.length;
+    });
+
+    dimensionar();
+    return renderizar();
+  });
+}
+
+function mostrarArquivo(view, turma) {
+  view.innerHTML = '';
+
+  if (!turma.fileId || turma.fileId.indexOf('novo-') === 0) {
+    var p = document.createElement('p');
+    p.className = 'cal-vazio';
+    p.textContent = 'O calendário desta turma ainda não foi enviado.';
+    view.appendChild(p);
+    return;
+  }
+
+  var carregando = document.createElement('p');
+  carregando.className = 'cal-vazio';
+  carregando.textContent = 'Carregando calendário...';
+  view.appendChild(carregando);
+
+  call('obterArquivoCalendario', turma.fileId).then(function(r) {
+    if (r.mode === 'url' && r.previewUrl) {
+      view.innerHTML = '';
+      var fr = document.createElement('iframe');
+      fr.className = 'cal-frame';
+      fr.src = r.previewUrl;
+      fr.title = 'Calendário ' + turma.nome;
+      fr.loading = 'lazy';
+      view.appendChild(fr);
+      var lk = document.createElement('a');
+      lk.className = 'cal-abrir';
+      lk.href = r.viewUrl || r.previewUrl;
+      lk.target = '_self';
+      lk.textContent = 'Abrir calendário →';
+      view.appendChild(lk);
+      return;
+    }
+
+    var mime = r.mime || '';
+
+    if (mime === 'application/pdf') {
+      var bin = atob(r.base64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+
+      return desenharPdf(view, bytes, turma, url).catch(function(e) {
+        view.innerHTML = '';
+        var txt = document.createElement('p');
+        txt.style.margin = '0 0 12px';
+        txt.textContent = 'Calendário em PDF · ' + turma.nome;
+        view.appendChild(txt);
+        botoesPdf(view, url, turma.nome);
+      });
+    }
+
+    view.innerHTML = '';
+    var img = document.createElement('img');
+    img.src = 'data:' + mime + ';base64,' + r.base64;
+    img.alt = 'Calendário ' + turma.nome;
+    view.appendChild(img);
+  }).catch(function(e) {
+    view.innerHTML = '';
+    var p2 = document.createElement('p');
+    p2.className = 'cal-vazio';
+    p2.textContent = 'Não foi possível carregar o calendário. ' + e.message;
+    view.appendChild(p2);
+  });
+}
+
+  function renderCalendario(uniId) {
+    var container = $('calendario-container');
+    var titulo = $('calendar-title');
+    container.innerHTML = '';
+
+    if (!uniId) { titulo.textContent = ''; return; }
+
+    var uni = DATA.unidades.find(function(u) { return u.id === uniId; });
+    if (!uni) { titulo.textContent = ''; return; }
+
+    var txtTitulo = textoConfig('titulo', TXT_PADRAO.titulo);
+    var txtRef    = textoConfig('referencia', TXT_PADRAO.referencia);
+
+    titulo.textContent = aplicarUnidade(txtTitulo, uni.nome);
+
+    var sec = document.createElement('section');
+
+    var small = document.createElement('small');
+    small.textContent = aplicarUnidade(txtRef, uni.nome);
+    sec.appendChild(small);
+
+    if (!uni.turmas || uni.turmas.length === 0) {
+      var vazio = document.createElement('p');
+      vazio.className = 'cal-vazio';
+      vazio.textContent = 'Nenhuma turma cadastrada para esta unidade ainda.';
+      sec.appendChild(vazio);
+      container.appendChild(sec);
+      return;
+    }
+
+    var label = document.createElement('label');
+    label.textContent = 'Segmento ou percurso';
+    var selTurma = document.createElement('select');
+    selTurma.className = 'cal-turma';
+    selTurma.innerHTML = '<option value="">Escolha sua turma</option>';
+
+    uni.turmas.forEach(function(t, i) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = t.nome;
+      selTurma.appendChild(opt);
+    });
+    label.appendChild(selTurma);
+    sec.appendChild(label);
+
+    var view = document.createElement('div');
+    view.className = 'calendar-view';
+    sec.appendChild(view);
+
+    container.appendChild(sec);
+
+    selTurma.addEventListener('change', function() {
+      if (selTurma.value === '') { view.innerHTML = ''; return; }
+      var turma = uni.turmas[Number(selTurma.value)];
+      if (turma) mostrarArquivo(view, turma);
+    });
+  }
+
+  // ==========================================
+  // 2. PAINEL DE ADMINISTRAÇÃO
+  // ==========================================
+
+  function carregarCamposUnidade() {
+    uniSelecionadaId = $('admCalUnidade').value;
+    renderListaTurmas();
+  }
+
+  function renderAdminSelects() {
+    var selUni = $('admCalUnidade');
+    var currentUniId = selUni.value;
+    selUni.innerHTML = '';
+    DATA.unidades.forEach(function(u) {
+      var opt = document.createElement('option');
+      opt.value = u.id;
+      opt.textContent = u.nome;
+      selUni.appendChild(opt);
+    });
+    if (currentUniId && DATA.unidades.find(function(u){return u.id === currentUniId;})) {
+      selUni.value = currentUniId;
+    }
+    carregarCamposUnidade();
+  }
+
+  function renderListaTurmas() {
+    var lista = $('admCalListaTurmas');
+    lista.innerHTML = '';
+
+    var uni = DATA.unidades.find(function(u) { return u.id === uniSelecionadaId; });
+    if (!uni || uni.turmas.length === 0) {
+      lista.innerHTML = '<p style="font-size:12px; color:#888">Nenhuma turma cadastrada.</p>';
+      return;
+    }
+
+    uni.turmas.forEach(function(t, index) {
+      var row = document.createElement('div');
+      row.className = 'adm-item';
+
+      var nome = document.createElement('span');
+      nome.className = 'nome';
+      var marca = '';
+      if (t.fileId && t.fileId.indexOf('novo-') !== 0) {
+        marca = t.tipo === 'pdf' ? ' (PDF)' : ' (imagem)';
+      }
+      nome.textContent = t.nome + marca;
+      row.appendChild(nome);
+
+      var del = document.createElement('button');
+      del.textContent = 'Excluir';
+      del.onclick = function() {
+        if (confirm('Excluir esta turma?')) {
+          uni.turmas.splice(index, 1);
+          renderListaTurmas();
+          renderPublico();
+        }
+      };
+      row.appendChild(del);
+      lista.appendChild(row);
+    });
+  }
+
+  function renderTextosAdmin() {
+    var t = (DATA && DATA.textos) || {};
+    $('admCalTxtTitulo').value = (typeof t.titulo === 'string') ? t.titulo : '';
+    $('admCalTxtRef').value    = (typeof t.referencia === 'string') ? t.referencia : '';
+
+    $('admCalRefTitulo').value    = (typeof t.refTitulo === 'string') ? t.refTitulo : '';
+    $('admCalRefTexto').value     = (typeof t.refTexto === 'string') ? t.refTexto : '';
+    $('admCalRefLinkLabel').value = (typeof t.refLinkLabel === 'string') ? t.refLinkLabel : '';
+    $('admCalRefLinkUrl').value   = (typeof t.refLinkUrl === 'string') ? t.refLinkUrl : '';
+  }
+
+  function abrirAdminCal(){
+    var adm = $('adminCalendario');
+    var btn = $('btnAdminCalendario');
+    if (adm) adm.classList.add('on');
+    if (btn) btn.textContent = '✕ Fechar calendário';
+    if (adm) adm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function fecharAdminCal(){
+    var adm = $('adminCalendario');
+    var btn = $('btnAdminCalendario');
+    if (adm) adm.classList.remove('on');
+    if (btn) btn.textContent = '📅 Gerenciar calendário';
+  }
+
+  function bindAdminPanel() {
+    var adm = $('adminCalendario');
+    if (!adm) return;
+
+    var btnAdm = $('btnAdminCalendario');
+    if (btnAdm) {
+      btnAdm.classList.add('on');
+      btnAdm.textContent = adm.classList.contains('on') ? '✕ Fechar calendário' : '📅 Gerenciar calendário';
+      btnAdm.onclick = function() {
+        if (adm.classList.contains('on')) fecharAdminCal();
+        else abrirAdminCal();
+      };
+    }
+
+    renderAdminSelects();
+    renderTextosAdmin();
+
+    $('admCalSalvarTextos').onclick = function() {
+      DATA.textos = DATA.textos || {};
+      DATA.textos.titulo     = $('admCalTxtTitulo').value.trim();
+      DATA.textos.referencia = $('admCalTxtRef').value.trim();
+      renderPublico();
+      setStatus(
+        $('admCalStatusTextos'),
+        'Textos aplicados na prévia. Clique em "Publicar" para salvar no site.',
+        'ok'
+      );
+    };
+
+    $('admCalResetTextos').onclick = function() {
+      DATA.textos = DATA.textos || {};
+      DATA.textos.titulo = '';
+      DATA.textos.referencia = '';
+      renderTextosAdmin();
+      renderPublico();
+      setStatus(
+        $('admCalStatusTextos'),
+        'Título e subtítulo restaurados para o padrão. Publique para confirmar.',
+        'ok'
+      );
+    };
+
+    $('admCalSalvarRef').onclick = function() {
+      DATA.textos = DATA.textos || {};
+      DATA.textos.refTitulo    = $('admCalRefTitulo').value.trim();
+      DATA.textos.refTexto     = $('admCalRefTexto').value.trim();
+      DATA.textos.refLinkLabel = $('admCalRefLinkLabel').value.trim();
+      DATA.textos.refLinkUrl   = $('admCalRefLinkUrl').value.trim();
+      renderPublico();
+      setStatus(
+        $('admCalStatusRef'),
+        'Bloco de referência aplicado na prévia. Clique em "Publicar" para salvar no site.',
+        'ok'
+      );
+    };
+
+    $('admCalResetRef').onclick = function() {
+      DATA.textos = DATA.textos || {};
+      DATA.textos.refTitulo = '';
+      DATA.textos.refTexto = '';
+      DATA.textos.refLinkLabel = '';
+      DATA.textos.refLinkUrl = '';
+      renderTextosAdmin();
+      renderPublico();
+      setStatus(
+        $('admCalStatusRef'),
+        'Bloco de referência restaurado para o padrão. Publique para confirmar.',
+        'ok'
+      );
+    };
+
+    $('admCalAddUnidade').onclick = function() {
+      var nome = $('admCalNovaUnidade').value.trim();
+      if (!nome) return;
+      DATA.unidades.push({ id: gerarId(), nome: nome, turmas: [] });
+      $('admCalNovaUnidade').value = '';
+      renderAdminSelects();
+      renderPublico();
+    };
+
+    $('admCalRemUnidade').onclick = function() {
+      var id = $('admCalUnidade').value;
+      if (!id || !confirm('Remover esta unidade e todas as suas turmas?')) return;
+      DATA.unidades = DATA.unidades.filter(function(u) { return u.id !== id; });
+      renderAdminSelects();
+      renderPublico();
+    };
+
+    $('admCalUnidade').onchange = function() {
+      carregarCamposUnidade();
+    };
+
+    $('admCalTurmaFile').onchange = function() {
+      var f = this.files[0];
+      var prev = $('admCalTurmaPreview');
+      if (!f) {
+        prev.classList.remove('on');
+        arquivosPendentes.turmaImg = null;
+        setStatus($('admCalStatusTurma'), '', '');
+        return;
+      }
+      arquivosPendentes.turmaImg = f;
+
+      if (ehPdf(f)) {
+        prev.classList.remove('on');
+        setStatus($('admCalStatusTurma'), 'PDF selecionado: ' + f.name, '');
+      } else {
+        setStatus($('admCalStatusTurma'), '', '');
+        var r = new FileReader();
+        r.onload = function(){ prev.src = r.result; prev.classList.add('on'); };
+        r.readAsDataURL(f);
+      }
+    };
+
+    $('admCalAddTurma').onclick = function() {
+      var uniId = $('admCalUnidade').value;
+      if (!uniId) { alert('Selecione uma unidade primeiro.'); return; }
+
+      var nome = $('admCalNovaTurma').value.trim();
+      if (!nome) { alert('Preencha o nome da turma.'); return; }
+
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      var tipo = 'imagem';
+      var promiseImg;
+      if (arquivosPendentes.turmaImg) {
+        var f = arquivosPendentes.turmaImg;
+        tipo = ehPdf(f) ? 'pdf' : 'imagem';
+        promiseImg = readB64(f).then(function(b64) {
+          return call('enviarArquivo', f.name, f.type, b64);
+        });
+      } else {
+        promiseImg = Promise.resolve({ id: '' });
+      }
+
+      promiseImg.then(function(result) {
+        var uni = DATA.unidades.find(function(u) { return u.id === uniId; });
+
+        var fileId = result.id || 'novo-' + gerarId();
+
+        uni.turmas.push({
+          id: gerarId(),
+          nome: nome,
+          fileId: fileId,
+          tipo: tipo
+        });
+
+        $('admCalNovaTurma').value = '';
+        $('admCalTurmaFile').value = '';
+        $('admCalTurmaPreview').classList.remove('on');
+        setStatus($('admCalStatusTurma'), '', '');
+        arquivosPendentes.turmaImg = null;
+
+        renderListaTurmas();
+        renderPublico();
+        btn.disabled = false;
+        btn.textContent = 'Adicionar Turma';
+        alert('Turma adicionada! Publique para salvar.');
+      }).catch(function(e) {
+        alert('Erro: ' + e.message);
+        btn.disabled = false;
+        btn.textContent = 'Adicionar Turma';
+      });
+    };
+
+    $('admCalPublicar').onclick = function() {
+      var btn = this;
+      btn.disabled = true;
+      setStatus($('admCalStatusPub'), 'Publicando dados no Firebase...', '');
+
+      var jsonStr = JSON.stringify(DATA);
+
+      call('salvarGuia', PAGE, jsonStr).then(function(r) {
+        setStatus($('admCalStatusPub'), 'Publicado com sucesso! O site já foi atualizado.', 'ok');
+        btn.disabled = false;
+      }).catch(function(e) {
+        setStatus($('admCalStatusPub'), 'Erro ao publicar: ' + e.message, 'err');
+        btn.disabled = false;
+      });
+    };
+  }
+
+  function ligarAdmin(autorizado) {
+    if (!autorizado || adminLigado) return;
+    adminLigado = true;
+    bindAdminPanel();
+  }
+
+  // ==========================================
+  // 3. INICIALIZAÇÃO
+  // ==========================================
+
+  function iniciarCalendario() {
+    call('carregarGuia', PAGE).then(function(r) {
+      if (r && r.dados) {
+        DATA = r.dados;
+        if (DATA._tipo === 'dados' && DATA.dados) {
+          DATA = DATA.dados;
+        }
+      }
+
+      if (!DATA || typeof DATA !== 'object' || !Array.isArray(DATA.unidades)) {
+        DATA = { unidades: [], textos: {} };
+      }
+      DATA.unidades.forEach(function(u) {
+        if (!Array.isArray(u.turmas)) u.turmas = [];
+      });
+      if (!DATA.textos || typeof DATA.textos !== 'object') {
+        DATA.textos = {};
+      }
+
+      if (!DATA.unidades.length) {
+        DATA.unidades = [
+          { id: 'cf', nome: 'Cabo Frio', turmas: [] },
+          { id: 'campos', nome: 'Campos dos Goytacazes', turmas: [] }
+        ];
+      }
+
+      renderPublico();
+      ligarAdmin(!!(r && r.autorizado));
+
+    }).catch(function(e) {
+      console.error('carregarGuia:', e);
+      DATA = {
+        unidades: [
+          { id: 'cf', nome: 'Cabo Frio', turmas: [] }
+        ],
+        textos: {}
+      };
+      renderPublico();
+      ligarAdmin(false);
+    });
+  }
+
+  document.addEventListener('gp:conteudo', function() {
+    renderPublico();
+    if (adminLigado) {
+      bindAdminPanel();
+    }
+  });
+
+  document.addEventListener('gp:auth', function(ev) {
+    var ok = !!(ev && ev.detail && ev.detail.authorized);
+    if (!ok && adminLigado) {
+      adminLigado = false;
+      fecharAdminCal();
+      var btnAdm = $('btnAdminCalendario');
+      if (btnAdm) btnAdm.classList.remove('on');
+    } else if (ok && !adminLigado) {
+      ligarAdmin(true);
+    }
+  });
+
+  if (window.GP_WHEN_READY) {
+    window.GP_WHEN_READY(iniciarCalendario);
+  } else {
+    document.addEventListener('gp:ready', iniciarCalendario);
+  }
+
+})();
+</script>
+</body>
+</html>

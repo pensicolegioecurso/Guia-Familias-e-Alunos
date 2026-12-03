@@ -1,0 +1,190 @@
+<div id="gpeLaunchers" style="display:none">
+<button id="gpeLauncher" type="button">Editar página</button>
+<a id="gpePagesLauncher" href="login.html" target="_self" class="sec">Páginas</a>
+<button id="gpeLogoutLauncher" type="button" class="sec">Sair</button>
+</div>
+
+<div id="gpeBar" style="display:none">
+<strong>Editor</strong>
+<select id="gpePagesNav" aria-label="Ir para outra página"></select>
+<span id="gpeStatus" role="status"></span>
+<button id="gpeUndo" type="button">Desfazer</button>
+<button id="gpeRedo" type="button">Refazer</button>
+<button id="gpeTogglePanel" type="button">Painel</button>
+<button id="gpePublish" type="button" class="gpe-primary">Publicar</button>
+<button id="gpeExit" type="button">Sair</button>
+</div>
+
+<div id="gpeConfirm" hidden>
+<span id="gpeConfirmMsg"></span>
+<button id="gpeYes" type="button" class="gpe-primary">Confirmar</button>
+<button id="gpeNo" type="button">Cancelar</button>
+</div>
+
+<aside id="gpePanel" aria-label="Painel do editor" style="display:none">
+<div class="gpe-tabs">
+<button type="button" data-tab="ins" class="on">Inserir</button>
+<button type="button" data-tab="el">Elemento</button>
+<button type="button" data-tab="arq">Arquivos</button>
+</div>
+
+<div class="gpe-body">
+
+<div data-pane="ins">
+<h4>Seções</h4>
+<div class="gpe-grid">
+<button type="button" data-sec="c1">1 coluna</button>
+<button type="button" data-sec="c2">2 colunas</button>
+<button type="button" data-sec="c3">3 colunas</button>
+<button type="button" data-sec="c13">1/3 e 2/3</button>
+<button type="button" data-sec="c31">2/3 e 1/3</button>
+</div>
+
+<h4>Conteúdo</h4>
+<div class="gpe-grid">
+<button type="button" data-blk="titulo">Título</button>
+<button type="button" data-blk="texto">Caixa de texto</button>
+<button type="button" data-blk="imagem">Imagem</button>
+<button type="button" data-blk="carrossel">Carrossel</button>
+<button type="button" data-blk="botao">Botão</button>
+<button type="button" data-blk="arquivo">Arquivo (PDF...)</button>
+<button type="button" data-blk="divisor">Divisor</button>
+<button type="button" data-blk="grupo">Grupo recolhível</button>
+</div>
+
+<h4>Incorporar</h4>
+<textarea id="gpeEmbedIn" placeholder="Cole a URL ou o código de incorporação"></textarea>
+<button type="button" id="gpeEmbedGo">Inserir incorporação</button>
+<p class="gpe-help">Serve para YouTube, Google Maps, Agenda, Documentos, Planilhas, Apresentações e PDFs do Drive. O arquivo do Google precisa estar compartilhado com quem for ver.</p>
+
+<p class="gpe-help">Dica: clique antes em um elemento da página para escolher onde o conteúdo novo entra. Sem seleção, ele vai para o fim da página.</p>
+
+<h4>Avançado</h4>
+<button type="button" id="gpeReset" class="gpe-danger">Restaurar versão original desta página</button>
+</div>
+
+<div data-pane="el" hidden>
+<div id="gpeNone">Clique em qualquer texto, imagem, botão ou bloco da página para editar.</div>
+
+<div id="gpeEl" hidden>
+<div class="gpe-name" id="gpeElName"></div>
+<div class="gpe-grid">
+<button type="button" id="gpeParent">Selecionar pai</button>
+<button type="button" id="gpeSection">Selecionar seção</button>
+<button type="button" id="gpeBefore">Mover antes</button>
+<button type="button" id="gpeAfter">Mover depois</button>
+<button type="button" id="gpeDup">Duplicar</button>
+<button type="button" id="gpeDel" class="gpe-danger">Excluir</button>
+</div>
+
+<div id="gpeTextBox" hidden>
+<h4>Texto</h4>
+<div class="gpe-grid c4">
+<button type="button" data-cmd="bold">Negrito</button>
+<button type="button" data-cmd="italic">Itálico</button>
+<button type="button" data-cmd="underline">Sublin.</button>
+<button type="button" data-cmd="removeFormat">Limpar</button>
+</div>
+<label for="gpeInlineUrl">Link no trecho selecionado</label>
+<input id="gpeInlineUrl" type="text" placeholder="https://... ou #secao">
+<label for="gpeInlineTarget">Ao clicar</label>
+<select id="gpeInlineTarget">
+  <option value="_self" selected>Abrir na mesma guia</option>
+</select>
+<div class="gpe-grid">
+<button type="button" id="gpeInlineApply">Aplicar link</button>
+<button type="button" id="gpeInlineRemove">Remover link</button>
+</div>
+<p class="gpe-help">Selecione um trecho do texto na página antes de aplicar o link.</p>
+</div>
+
+<div id="gpeFieldBox" hidden>
+<h4>Texto</h4>
+<input id="gpeFieldText" type="text">
+</div>
+
+<div id="gpeImgBox" hidden>
+<h4>Imagem</h4>
+<button type="button" id="gpeImgUp" class="gpe-primary">Trocar por imagem do computador</button>
+<label for="gpeImgSrc">Endereço da imagem</label>
+<input id="gpeImgSrc" type="text" placeholder="https://...">
+<label for="gpeImgAlt">Texto alternativo</label>
+<input id="gpeImgAlt" type="text">
+<label for="gpeImgW">Largura (%)</label>
+<input id="gpeImgW" type="number" min="5" max="100">
+</div>
+
+<div id="gpeLinkBox" hidden>
+<h4>Link</h4>
+<label for="gpeHref">Endereço (cole o link completo)</label>
+<input id="gpeHref" type="text" placeholder="https://... ou #secao">
+<label for="gpeAnchors">Seção desta página</label>
+<select id="gpeAnchors"></select>
+<button type="button" id="gpeLinkUp">Enviar arquivo do computador</button>
+<label for="gpeTarget">Ao clicar</label>
+<select id="gpeTarget">
+  <option value="_self" selected>Abrir na mesma guia</option>
+</select>
+</div>
+
+<button type="button" id="gpeWrapLink" hidden>Editar o link que envolve este elemento</button>
+
+<div id="gpeEmbedBox" hidden>
+<h4>Incorporação</h4>
+<textarea id="gpeEmbedEdit"></textarea>
+<button type="button" id="gpeEmbedApply">Atualizar incorporação</button>
+<label for="gpeRatio">Proporção</label>
+<select id="gpeRatio">
+<option value="">16:9</option>
+<option value="r43">4:3</option>
+<option value="r1">Quadrado</option>
+<option value="rtall">Alto (700 px)</option>
+</select>
+</div>
+
+<h4>Aparência</h4>
+<div class="gpe-row3">
+<div><label for="gpeColor">Texto</label><input id="gpeColor" type="color" value="#202020"></div>
+<div><label for="gpeBg">Fundo</label><input id="gpeBg" type="color" value="#ffffff"></div>
+<div><label for="gpeSize">Tamanho</label><input id="gpeSize" type="number" min="8" max="120" placeholder="px"></div>
+</div>
+<label for="gpeAlign">Alinhamento do texto</label>
+<select id="gpeAlign">
+<option value="">Padrão</option>
+<option value="left">Esquerda</option>
+<option value="center">Centro</option>
+<option value="right">Direita</option>
+</select>
+<button type="button" id="gpeClearStyle">Remover personalização</button>
+
+<div id="gpeSecBox" hidden>
+<h4>Seção</h4>
+<div id="gpeLayoutRow" hidden>
+<label for="gpeLayout">Colunas</label>
+<select id="gpeLayout">
+<option value="c1">1 coluna</option>
+<option value="c2">2 colunas</option>
+<option value="c3">3 colunas</option>
+<option value="c13">1/3 e 2/3</option>
+<option value="c31">2/3 e 1/3</option>
+</select>
+</div>
+<label for="gpeSecBg">Cor de fundo da seção</label>
+<input id="gpeSecBg" type="color" value="#ffffff">
+<div class="gpe-grid">
+<button type="button" id="gpeSecImg">Imagem de fundo</button>
+<button type="button" id="gpeSecClear">Remover fundo</button>
+</div>
+</div>
+</div>
+</div>
+
+<div data-pane="arq" hidden>
+<button type="button" id="gpeUpAny" class="gpe-primary">Enviar do computador</button>
+<button type="button" id="gpeRefresh">Atualizar lista</button>
+<p class="gpe-help">Clique em Usar para aplicar o arquivo ao elemento selecionado (imagem ou link) ou para inseri-lo na página.</p>
+<div id="gpeFiles"></div>
+</div>
+
+</div>
+</aside>

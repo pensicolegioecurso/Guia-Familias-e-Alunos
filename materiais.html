@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materiais e uniformes | Guia Pensi</title>
+<link rel="stylesheet" href="estilo.css">
+
+</head>
+<body id="topo" data-gp-page="materiais">
+<div id="gp-root">
+
+<div data-gp-include="topo"></div>
+
+<main id="conteudo" class="guide">
+
+<div class="guide-head" data-gp-section>
+  <div class="guide-width">
+    <p class="crumb"><a href="index.html" target="_self">Guia Pensi</a> / Famílias e alunos</p>
+    <h1>Materiais e uniformes</h1>
+    <p>Veja como fica o uniforme no corpo, conheça cada peça e encontre as lojas que atendem à sua unidade.</p>
+  </div>
+</div>
+
+<div class="guide-width guide-body mat-wide">
+
+  <!-- ============ CATÁLOGO PÚBLICO ============ -->
+  <section id="catalogo" class="mat">
+    <div class="mat-title">
+      <div>
+        <span class="eyebrow">Catálogo de uniformes</span>
+        <h2>Escolha o segmento</h2>
+      </div>
+      <label class="mat-select-label">Segmento
+        <select id="segmento"></select>
+      </label>
+    </div>
+
+    <div class="mat-layout">
+      <div>
+        <figure class="mat-look">
+          <div class="mat-look-top">
+            <span class="eyebrow">No corpo</span>
+            <span id="look-counter">0 / 0</span>
+          </div>
+          <img id="dupla" alt="Uniforme no corpo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3C/svg%3E">
+          <figcaption>
+            <span id="look-title">Nenhuma foto</span>
+            <div id="look-controls">
+              <button type="button" id="prev-look" aria-label="Foto anterior">&#8592;</button>
+              <button type="button" id="next-look" aria-label="Próxima foto">&#8594;</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div>
+        <div class="mat-lineheading">
+          <h3>Peças do segmento</h3>
+          <span id="total">0 peças</span>
+        </div>
+
+        <div id="categorias" aria-label="Categoria da peça"></div>
+        <div id="pecas"></div>
+
+        <section id="lojas">
+          <div class="overline">↗ PONTOS DE VENDA</div>
+          <h2>Onde comprar</h2>
+          <p>Escolha a unidade para consultar as lojas oficiais, os endereços e os telefones.</p>
+          <label class="mat-select-label">Unidade Pensi
+            <select id="unidade"><option value="">Selecione sua unidade</option></select>
+          </label>
+          <div id="resultado" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="mat-foot">
+    <aside class="material-note" data-gp-section>
+      <strong>Lista de materiais escolares</strong>
+      <p>Antes de comprar livros e materiais, solicite à unidade a lista da série e do ano letivo do aluno. Confira também a edição dos livros.</p>
+      <a href="contatos.html" target="_self">Falar com a escola ↗</a>
+    </aside>
+
+    <a class="back" href="index.html" target="_self">← Voltar aos assuntos</a>
+  </div>
+
+  <!-- ============ PAINEL DE ADMINISTRAÇÃO (só e-mails autorizados) ============ -->
+  <section id="adminMateriais" aria-label="Administração de materiais e uniformes">
+    <div class="adm-header">
+      <div>
+        <h3>Administração · Materiais e uniformes</h3>
+        <p class="adm-help">Só aparece para os e-mails autorizados. Gerencie segmentos, unidades, lojas, fotos e peças. Depois clique em “Publicar”.</p>
+      </div>
+      <span class="adm-badge">Modo editor</span>
+    </div>
+
+    <div class="adm-body">
+      <div class="adm-grid">
+        <fieldset class="adm-card">
+          <span class="adm-card-title">Segmentos</span>
+          <select id="admSegSel"></select>
+          <div class="adm-actions">
+            <input type="text" id="admNovoSeg" placeholder="Novo segmento" style="flex:2 1 160px">
+            <button type="button" id="admAddSeg" class="adm-primary">Adicionar</button>
+            <button type="button" id="admRemSeg" class="adm-danger">Remover</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="adm-card">
+          <span class="adm-card-title">Unidades</span>
+          <select id="admUniSel"></select>
+          <div class="adm-actions">
+            <input type="text" id="admNovaUni" placeholder="Nova unidade" style="flex:2 1 160px">
+            <button type="button" id="admAddUni" class="adm-primary">Adicionar</button>
+            <button type="button" id="admRemUni" class="adm-danger">Remover</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset class="adm-card">
+        <span class="adm-card-title">Lojas da unidade selecionada</span>
+        <input type="text" id="admLojaNome" placeholder="Nome da loja">
+        <input type="text" id="admLojaEnd" placeholder="Endereço">
+        <input type="text" id="admLojaTel" placeholder="Telefone">
+        <input type="text" id="admLojaLink" placeholder="Link (site, mapa, WhatsApp...)">
+        <div class="adm-actions">
+          <button type="button" id="admAddLoja" class="adm-primary" style="width:100%">Adicionar loja a esta unidade</button>
+        </div>
+        <div class="adm-list" id="admListaLojas"></div>
+      </fieldset>
+
+      <fieldset class="adm-card">
+        <span class="adm-card-title">Look “No corpo” (segmento selecionado)</span>
+        <div class="adm-drop" id="admLookDrop">
+          <input type="file" id="admLookFile" accept="image/*">
+          <span class="adm-drop-icon">🖼️</span>
+          <span class="adm-drop-txt">Clique ou arraste uma foto do uniforme<br><b>JPG, PNG ou WEBP</b></span>
+        </div>
+        <img id="admLookPreview" class="adm-preview" alt="Prévia do look">
+        <label for="admLookNovaDesc">Descrição da foto</label>
+        <input type="text" id="admLookNovaDesc" placeholder="Ex.: Uniforme do dia a dia">
+        <div class="adm-actions">
+          <button type="button" id="admAddLook" class="adm-primary" style="width:100%">Adicionar foto ao look</button>
+        </div>
+        <div class="adm-list" id="admLookThumbs"></div>
+      </fieldset>
+
+      <fieldset class="adm-card">
+        <span class="adm-card-title">Peças</span>
+        <input type="text" id="admPecaNome" placeholder="Nome da peça">
+        <input type="text" id="admPecaCat" placeholder="Categoria (ex.: Camiseta, Calça...)">
+        <label>Aparece em quais segmentos?</label>
+        <div class="adm-checkboxes" id="admPecaSegs"></div>
+        <label>Imagem da peça</label>
+        <div class="adm-drop" id="admPecaDrop">
+          <input type="file" id="admPecaFile" accept="image/*">
+          <span class="adm-drop-icon">👕</span>
+          <span class="adm-drop-txt">Clique ou arraste a imagem da peça<br><b>JPG, PNG ou WEBP</b></span>
+        </div>
+        <img id="admPecaPreview" class="adm-preview" alt="Prévia da peça">
+        <div class="adm-actions">
+          <button type="button" id="admAddPeca" class="adm-primary" style="width:100%">Adicionar peça</button>
+        </div>
+        <label>Peças do segmento selecionado</label>
+        <div class="adm-list" id="admListaPecas"></div>
+      </fieldset>
+
+      <div class="adm-publish">
+        <button id="admPublicar" type="button" class="adm-primary">Publicar todas as alterações no site</button>
+      </div>
+      <div id="admStatusPub" class="adm-status" role="status"></div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<button id="btnUploadImagens" type="button" aria-label="Abrir ou fechar a administração de materiais"> Enviar imagens</button>
+
+<dialog id="detail">
+  <button id="close" type="button" aria-label="Fechar">×</button>
+  <img id="zoom" alt="">
+  <h2 id="product-title"></h2>
+</dialog>
+
+<div data-gp-include="rodape"></div>
+
+</div>
+
+<script src="gp-firebase-config.js"></script>
+<script src="gp-app.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var PAGE = document.body.getAttribute('data-gp-page') || 'materiais';
+  var BLANK_400 = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3C/svg%3E";
+  var BLANK_100 = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23ffffff'/%3E%3C/svg%3E";
+
+  var DATA = { segmentos: [], unidades: [] };
+  var adminLigado = false;
+  var lookIndex = 0;
+  var currentLookImages = [];
+  var segAtualId = null;
+  var catAtual = null;
+  var arquivosPendentes = { pecaImg: null, lookImg: null };
+
+  /* ---------- utilitários ---------- */
+  function $(id){ return document.getElementById(id); }
+
+  function call(name){
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (!window.GP_API || typeof window.GP_API[name] !== 'function') {
+      return Promise.reject(new Error('API indisponível: ' + name));
+    }
+    return Promise.resolve(window.GP_API[name].apply(window.GP_API, args));
+  }
+
+  function readB64(file){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ var s = String(r.result); resolve(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = function(){ reject(new Error('Falha ao ler o arquivo.')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Aceita os formatos de retorno possíveis do enviarArquivo
+  function urlDe(res){
+    if (!res) return '';
+    if (res.urlImagem) return res.urlImagem;
+    if (res.url) return res.url;
+    if (res.downloadURL) return res.downloadURL;
+    if (res.imgUrl) return res.imgUrl;
+    if (res.id) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(res.id) + '&sz=w1200';
+    return '';
+  }
+
+  function gerarId(){ return Math.random().toString(36).substr(2, 9); }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function setStatus(el, msg, kind){
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'adm-status' + (kind ? ' ' + kind : '');
+  }
+
+  function segPorId(id){ return DATA.segmentos.find(function(s){ return s.id === id; }); }
+  function uniPorId(id){ return DATA.unidades.find(function(u){ return u.id === id; }); }
+
+  /* ==========================================
+     1. SITE PÚBLICO
+     ========================================== */
+  function renderPublico(){
+    var selSeg = $('segmento');
+    var selUni = $('unidade');
+    if (!selSeg || !selUni) return;
+
+    var segPrev = selSeg.value;
+    var uniPrev = selUni.value;
+
+    selSeg.innerHTML = '';
+    DATA.segmentos.forEach(function(seg){
+      var opt = document.createElement('option');
+      opt.value = seg.id; opt.textContent = seg.nome;
+      selSeg.appendChild(opt);
+    });
+    selSeg.value = segPorId(segPrev) ? segPrev : (DATA.segmentos[0] ? DATA.segmentos[0].id : '');
+
+    selUni.innerHTML = '<option value="">Selecione sua unidade</option>';
+    DATA.unidades.forEach(function(uni){
+      var opt = document.createElement('option');
+      opt.value = uni.id; opt.textContent = uni.nome;
+      selUni.appendChild(opt);
+    });
+    selUni.value = uniPorId(uniPrev) ? uniPrev : '';
+
+    selSeg.onchange = function(){ catAtual = null; lookIndex = 0; renderCatalogo(selSeg.value); };
+    selUni.onchange = function(){ renderLojasPublico(selUni.value); };
+
+    renderCatalogo(selSeg.value);
+    renderLojasPublico(selUni.value);
+  }
+
+  function renderCatalogo(segId){
+    var seg = segPorId(segId);
+    var filtrosBox = $('categorias');
+    if (!seg || !filtrosBox) {
+      if (filtrosBox) filtrosBox.innerHTML = '';
+      if ($('pecas')) $('pecas').innerHTML = '';
+      if ($('total')) $('total').textContent = '0 peças';
+      currentLookImages = [];
+      updateLookViewer();
+      return;
+    }
+
+    if (segAtualId !== segId) { catAtual = null; lookIndex = 0; segAtualId = segId; }
+
+    var cats = ['Todas'];
+    seg.pecas.forEach(function(p){
+      if (p.cat && cats.indexOf(p.cat) === -1) cats.push(p.cat);
+    });
+    if (catAtual && cats.indexOf(catAtual) === -1) catAtual = null;
+
+    filtrosBox.innerHTML = '';
+    cats.forEach(function(cat){
+      var ativo = (cat === 'Todas' && !catAtual) || cat === catAtual;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = ativo ? 'on' : '';
+      btn.textContent = cat;
+      btn.onclick = function(){
+        catAtual = (cat === 'Todas') ? null : cat;
+        Array.prototype.forEach.call(filtrosBox.querySelectorAll('button'), function(b){ b.classList.remove('on'); });
+        btn.classList.add('on');
+        renderPecasGrid(seg, catAtual);
+      };
+      filtrosBox.appendChild(btn);
+    });
+
+    renderPecasGrid(seg, catAtual);
+    currentLookImages = seg.looks || [];
+    updateLookViewer();
+  }
+
+  function renderPecasGrid(seg, filtro){
+    var grid = $('pecas');
+    grid.innerHTML = '';
+    var lista = seg.pecas.filter(function(p){ return !filtro || p.cat === filtro; });
+    $('total').textContent = lista.length + (lista.length === 1 ? ' peça' : ' peças');
+
+    if (!lista.length) {
+      grid.innerHTML = '<p class="mat-vazio">Nenhuma peça cadastrada neste segmento ainda.</p>';
+      return;
+    }
+
+    lista.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'mat-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      function abrir(){
+        if (!p.imgUrl) return;
+        $('zoom').src = p.imgUrl;
+        $('zoom').alt = p.nome || '';
+        $('product-title').textContent = p.nome || '';
+        $('detail').showModal();
+      }
+      card.onclick = abrir;
+      card.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } };
+      card.innerHTML =
+        '<img src="' + escapeHtml(p.imgUrl || BLANK_100) + '" alt="' + escapeHtml(p.nome) + '" loading="lazy">' +
+        '<h4>' + escapeHtml(p.nome) + '</h4>';
+      grid.appendChild(card);
+    });
+  }
+
+  function updateLookViewer(){
+    var img = $('dupla'), counter = $('look-counter'), title = $('look-title'), ctrl = $('look-controls');
+    if (!img) return;
+
+    if (!currentLookImages.length) {
+      img.src = BLANK_400;
+      counter.textContent = '0 / 0';
+      title.textContent = 'Nenhuma foto';
+      ctrl.style.visibility = 'hidden';
+      return;
+    }
+    ctrl.style.visibility = currentLookImages.length > 1 ? 'visible' : 'hidden';
+
+    if (lookIndex >= currentLookImages.length) lookIndex = 0;
+    if (lookIndex < 0) lookIndex = currentLookImages.length - 1;
+
+    var item = currentLookImages[lookIndex];
+    img.src = item.img;
+    img.alt = item.desc || 'Uniforme no corpo';
+    title.textContent = item.desc || 'Uniforme';
+    counter.textContent = (lookIndex + 1) + ' / ' + currentLookImages.length;
+  }
+
+  function renderLojasPublico(uniId){
+    var box = $('resultado');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!uniId) return;
+
+    var uni = uniPorId(uniId);
+    if (!uni || !uni.lojas || !uni.lojas.length) {
+      box.innerHTML = '<p class="mat-vazio">Nenhuma loja cadastrada para esta unidade.</p>';
+      return;
+    }
+
+    uni.lojas.forEach(function(loja){
+      var div = document.createElement('div');
+      div.className = 'loja-card';
+      var linkHtml = '';
+      if (loja.link) {
+        var href = loja.link;
+        if (!/^https?:\/\//i.test(href)) href = 'https://' + href;
+        linkHtml = '<a class="link" href="' + escapeHtml(href) + '" target="_self">Abrir link da loja ↗</a>';
+      }
+      div.innerHTML =
+        '<h4>' + escapeHtml(loja.nome || 'Loja') + '</h4>' +
+        (loja.endereco ? '<p>' + escapeHtml(loja.endereco) + '</p>' : '') +
+        (loja.telefone ? '<p class="tel">Telefone: ' + escapeHtml(loja.telefone) + '</p>' : '') +
+        linkHtml;
+      box.appendChild(div);
+    });
+  }
+
+  function bindPublico(){
+    var prev = $('prev-look'), next = $('next-look'), close = $('close'), dlg = $('detail');
+    if (prev) prev.onclick = function(){ lookIndex--; updateLookViewer(); };
+    if (next) next.onclick = function(){ lookIndex++; updateLookViewer(); };
+    if (close) close.onclick = function(){ dlg.close(); };
+    if (dlg) dlg.onclick = function(e){ if (e.target === dlg) dlg.close(); };
+  }
+
+  /* ==========================================
+     2. PAINEL DE ADMINISTRAÇÃO
+     ========================================== */
+  function renderAdminSelects(){
+    var selSeg = $('admSegSel'), selUni = $('admUniSel');
+    if (!selSeg || !selUni) return;
+
+    var curSeg = selSeg.value, curUni = selUni.value;
+
+    selSeg.innerHTML = '';
+    DATA.segmentos.forEach(function(s){
+      var opt = document.createElement('option');
+      opt.value = s.id; opt.textContent = s.nome;
+      selSeg.appendChild(opt);
+    });
+    if (curSeg && segPorId(curSeg)) selSeg.value = curSeg;
+
+    selUni.innerHTML = '';
+    DATA.unidades.forEach(function(u){
+      var opt = document.createElement('option');
+      opt.value = u.id; opt.textContent = u.nome;
+      selUni.appendChild(opt);
+    });
+    if (curUni && uniPorId(curUni)) selUni.value = curUni;
+
+    // checkboxes de segmentos (preserva marcados)
+    var segsBox = $('admPecaSegs');
+    var marcados = Array.prototype.map.call(segsBox.querySelectorAll('input:checked'), function(cb){ return cb.value; });
+    segsBox.innerHTML = '';
+    DATA.segmentos.forEach(function(s){
+      var lbl = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.value = s.id;
+      if (marcados.indexOf(s.id) !== -1) cb.checked = true;
+      lbl.appendChild(cb);
+      lbl.appendChild(document.createTextNode(' ' + s.nome));
+      segsBox.appendChild(lbl);
+    });
+
+    renderAdminListas();
+  }
+
+  function renderAdminListas(){
+    var seg = segPorId($('admSegSel').value);
+    var uni = uniPorId($('admUniSel').value);
+
+    // lojas
+    var listaLojas = $('admListaLojas');
+    listaLojas.innerHTML = '';
+    if (uni && uni.lojas && uni.lojas.length) {
+      uni.lojas.forEach(function(l, idx){
+        var row = document.createElement('div');
+        row.className = 'adm-item';
+        row.innerHTML = '<span class="nome">' + escapeHtml(l.nome) + (l.link ? ' <small style="font-weight:400;color:#0a7a2f">(link)</small>' : '') + '</span>';
+        var del = document.createElement('button');
+        del.type = 'button'; del.textContent = 'Excluir';
+        del.onclick = function(){
+          if (!confirm('Excluir esta loja?')) return;
+          uni.lojas.splice(idx, 1);
+          renderAdminListas(); renderPublico();
+        };
+        row.appendChild(del);
+        listaLojas.appendChild(row);
+      });
+    } else {
+      listaLojas.innerHTML = '<p class="adm-vazio">Nenhuma loja cadastrada.</p>';
+    }
+
+    // peças
+    var listaPecas = $('admListaPecas');
+    listaPecas.innerHTML = '';
+    if (seg && seg.pecas.length) {
+      seg.pecas.forEach(function(p){
+        var row = document.createElement('div');
+        row.className = 'adm-item';
+        row.innerHTML =
+          '<img class="adm-thumb" src="' + escapeHtml(p.imgUrl || BLANK_100) + '" alt="">' +
+          '<span class="nome">' + escapeHtml(p.nome) + ' <small style="font-weight:400;color:#777">· ' + escapeHtml(p.cat || '') + '</small></span>';
+        var del = document.createElement('button');
+        del.type = 'button'; del.textContent = 'Excluir';
+        del.onclick = function(){
+          if (!confirm('Excluir esta peça de todos os segmentos?')) return;
+          DATA.segmentos.forEach(function(s){
+            s.pecas = s.pecas.filter(function(item){ return item.id !== p.id; });
+          });
+          renderAdminListas(); renderPublico();
+        };
+        row.appendChild(del);
+        listaPecas.appendChild(row);
+      });
+    } else {
+      listaPecas.innerHTML = '<p class="adm-vazio">Nenhuma peça neste segmento.</p>';
+    }
+
+    // looks
+    var thumbs = $('admLookThumbs');
+    thumbs.innerHTML = '';
+    if (seg && seg.looks.length) {
+      seg.looks.forEach(function(item, idx){
+        var row = document.createElement('div');
+        row.className = 'adm-item';
+        row.innerHTML =
+          '<img class="adm-thumb" src="' + escapeHtml(item.img) + '" alt="">' +
+          '<span class="nome">' + escapeHtml(item.desc) + '</span>';
+        var del = document.createElement('button');
+        del.type = 'button'; del.textContent = 'Excluir';
+        del.onclick = function(){
+          if (!confirm('Excluir esta foto?')) return;
+          seg.looks.splice(idx, 1);
+          renderAdminListas(); renderPublico();
+        };
+        row.appendChild(del);
+        thumbs.appendChild(row);
+      });
+    } else {
+      thumbs.innerHTML = '<p class="adm-vazio">Nenhuma foto neste segmento.</p>';
+    }
+  }
+
+  function setupDrop(dropId, fileId, previewId, chave){
+    var drop = $(dropId), fileInput = $(fileId), preview = $(previewId);
+
+    function setPreview(file){
+      if (!file) { preview.classList.remove('on'); arquivosPendentes[chave] = null; return; }
+      arquivosPendentes[chave] = file;
+      var r = new FileReader();
+      r.onload = function(){ preview.src = r.result; preview.classList.add('on'); };
+      r.readAsDataURL(file);
+    }
+
+    drop.onclick = function(){ fileInput.click(); };
+    fileInput.onchange = function(){ setPreview(this.files[0]); };
+    ['dragenter', 'dragover'].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('drag'); });
+    });
+    drop.addEventListener('drop', function(e){
+      var f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f && /^image\//.test(f.type)) setPreview(f);
+    });
+  }
+
+  function abrirAdmin(){
+    $('adminMateriais').classList.add('on');
+    $('btnUploadImagens').textContent = '✕ Fechar envio';
+    $('adminMateriais').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function fecharAdmin(){
+    $('adminMateriais').classList.remove('on');
+    $('btnUploadImagens').textContent = '📤 Enviar imagens';
+  }
+
+  function bindAdminPanel(){
+    var adm = $('adminMateriais');
+    if (!adm) return;
+
+    var btnUpload = $('btnUploadImagens');
+    btnUpload.classList.add('on');
+    btnUpload.onclick = function(){
+      if (adm.classList.contains('on')) fecharAdmin(); else abrirAdmin();
+    };
+
+    renderAdminSelects();
+
+    $('admSegSel').onchange = renderAdminListas;
+    $('admUniSel').onchange = renderAdminListas;
+
+    $('admAddSeg').onclick = function(){
+      var nome = $('admNovoSeg').value.trim();
+      if (!nome) return;
+      DATA.segmentos.push({ id: gerarId(), nome: nome, pecas: [], looks: [] });
+      $('admNovoSeg').value = '';
+      renderAdminSelects(); renderPublico();
+    };
+    $('admRemSeg').onclick = function(){
+      var id = $('admSegSel').value;
+      if (!id || !confirm('Remover este segmento (peças exclusivas dele e fotos do look serão perdidas)?')) return;
+      DATA.segmentos = DATA.segmentos.filter(function(s){ return s.id !== id; });
+      renderAdminSelects(); renderPublico();
+    };
+    $('admAddUni').onclick = function(){
+      var nome = $('admNovaUni').value.trim();
+      if (!nome) return;
+      DATA.unidades.push({ id: gerarId(), nome: nome, lojas: [] });
+      $('admNovaUni').value = '';
+      renderAdminSelects(); renderPublico();
+    };
+    $('admRemUni').onclick = function(){
+      var id = $('admUniSel').value;
+      if (!id || !confirm('Remover esta unidade e suas lojas?')) return;
+      DATA.unidades = DATA.unidades.filter(function(u){ return u.id !== id; });
+      renderAdminSelects(); renderPublico();
+    };
+
+    $('admAddLoja').onclick = function(){
+      var uni = uniPorId($('admUniSel').value);
+      if (!uni) { alert('Crie ou selecione uma unidade primeiro.'); return; }
+      var n = $('admLojaNome').value.trim();
+      if (!n) { alert('O nome da loja é obrigatório.'); return; }
+      if (!uni.lojas) uni.lojas = [];
+      uni.lojas.push({
+        nome: n,
+        endereco: $('admLojaEnd').value.trim(),
+        telefone: $('admLojaTel').value.trim(),
+        link: $('admLojaLink').value.trim()
+      });
+      ['admLojaNome', 'admLojaEnd', 'admLojaTel', 'admLojaLink'].forEach(function(id){ $(id).value = ''; });
+      renderAdminListas(); renderPublico();
+    };
+
+    setupDrop('admLookDrop', 'admLookFile', 'admLookPreview', 'lookImg');
+    setupDrop('admPecaDrop', 'admPecaFile', 'admPecaPreview', 'pecaImg');
+
+    $('admAddLook').onclick = function(){
+      var seg = segPorId($('admSegSel').value);
+      var file = arquivosPendentes.lookImg;
+      var desc = $('admLookNovaDesc').value.trim();
+      if (!seg) { alert('Selecione um segmento.'); return; }
+      if (!file) { alert('Selecione uma imagem.'); return; }
+      if (!desc) { alert('Descreva a foto.'); return; }
+
+      var btn = this;
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      readB64(file).then(function(b64){ return call('enviarArquivo', file.name, file.type, b64); })
+      .then(function(res){
+        var url = urlDe(res);
+        if (!url) throw new Error('O upload não retornou o endereço da imagem.');
+        seg.looks.push({ img: url, desc: desc });
+        $('admLookFile').value = ''; $('admLookNovaDesc').value = '';
+        $('admLookPreview').classList.remove('on');
+        arquivosPendentes.lookImg = null;
+        renderAdminListas(); renderPublico();
+      }).catch(function(e){ alert('Erro: ' + e.message); })
+      .then(function(){ btn.disabled = false; btn.textContent = 'Adicionar foto ao look'; });
+    };
+
+    $('admAddPeca').onclick = function(){
+      var nome = $('admPecaNome').value.trim();
+      var cat = $('admPecaCat').value.trim();
+      var segsMarcados = Array.prototype.map.call($('admPecaSegs').querySelectorAll('input:checked'), function(cb){ return cb.value; });
+      if (!nome || !cat || !segsMarcados.length) { alert('Preencha nome, categoria e segmentos.'); return; }
+
+      var btn = this;
+      btn.disabled = true; btn.textContent = 'Salvando...';
+
+      var file = arquivosPendentes.pecaImg;
+      var promessa = file
+        ? readB64(file).then(function(b64){ return call('enviarArquivo', file.name, file.type, b64); })
+        : Promise.resolve(null);
+
+      promessa.then(function(res){
+        var nova = { id: gerarId(), nome: nome, cat: cat, imgUrl: urlDe(res), segs: segsMarcados };
+        segsMarcados.forEach(function(sid){
+          var s = segPorId(sid);
+          if (s) s.pecas.push(nova);
+        });
+        $('admPecaNome').value = ''; $('admPecaCat').value = ''; $('admPecaFile').value = '';
+        $('admPecaPreview').classList.remove('on');
+        arquivosPendentes.pecaImg = null;
+        renderAdminListas(); renderPublico();
+      }).catch(function(e){ alert('Erro: ' + e.message); })
+      .then(function(){ btn.disabled = false; btn.textContent = 'Adicionar peça'; });
+    };
+
+    $('admPublicar').onclick = function(){
+      var btn = this;
+      btn.disabled = true;
+      setStatus($('admStatusPub'), 'Publicando...', '');
+      call('salvarGuia', PAGE, JSON.stringify(DATA)).then(function(){
+        setStatus($('admStatusPub'), 'Publicado com sucesso! O site já foi atualizado.', 'ok');
+      }).catch(function(e){
+        setStatus($('admStatusPub'), 'Erro ao publicar: ' + e.message, 'err');
+      }).then(function(){ btn.disabled = false; });
+    };
+  }
+
+  function ligarAdmin(autorizado){
+    if (!autorizado || adminLigado) return;
+    adminLigado = true;
+    bindAdminPanel();
+  }
+
+  function desligarAdmin(){
+    adminLigado = false;
+    var adm = $('adminMateriais'), btn = $('btnUploadImagens');
+    if (adm) adm.classList.remove('on');
+    if (btn) { btn.classList.remove('on'); btn.textContent = '📤 Enviar imagens'; }
+  }
+
+  /* ==========================================
+     3. INICIALIZAÇÃO
+     ========================================== */
+  function normalizar(){
+    if (!DATA || typeof DATA !== 'object' || !Array.isArray(DATA.segmentos)) {
+      DATA = {
+        segmentos: [
+          { id: 'ei',   nome: 'Educação Infantil',                   pecas: [], looks: [] },
+          { id: 'efai', nome: 'Ensino Fundamental · Anos Iniciais',  pecas: [], looks: [] },
+          { id: 'efaf', nome: 'Ensino Fundamental · Anos Finais',    pecas: [], looks: [] },
+          { id: 'em',   nome: 'Ensino Médio',                        pecas: [], looks: [] }
+        ],
+        unidades: []
+      };
+    }
+    if (!Array.isArray(DATA.unidades)) DATA.unidades = [];
+
+    DATA.segmentos.forEach(function(seg){
+      if (!Array.isArray(seg.pecas)) seg.pecas = [];
+      if (!Array.isArray(seg.looks)) seg.looks = [];
+      seg.looks = seg.looks.map(function(l){
+        return (typeof l === 'string') ? { img: l, desc: 'Uniforme' } : l;
+      });
+    });
+    DATA.unidades.forEach(function(u){
+      if (!Array.isArray(u.lojas)) u.lojas = [];
+    });
+
+    if (!DATA.unidades.length) {
+      DATA.unidades = [
+        { id: 'cf',     nome: 'Cabo Frio',             lojas: [] },
+        { id: 'campos', nome: 'Campos dos Goytacazes', lojas: [] }
+      ];
+    }
+  }
+
+  function iniciarMateriais(){
+    bindPublico();
+    call('carregarGuia', PAGE).then(function(r){
+      if (r && r.dados) {
+        DATA = r.dados;
+        if (DATA._tipo === 'dados' && DATA.dados) DATA = DATA.dados;
+      }
+      normalizar();
+      renderPublico();
+      ligarAdmin(!!(r && r.autorizado));
+    }).catch(function(e){
+      console.error('carregarGuia:', e);
+      DATA = null;
+      normalizar();
+      renderPublico();
+      ligarAdmin(false);
+    });
+  }
+
+  document.addEventListener('gp:conteudo', function(){
+    bindPublico();
+    renderPublico();
+    if (adminLigado) bindAdminPanel();
+  });
+
+  document.addEventListener('gp:auth', function(ev){
+    var ok = !!(ev && ev.detail && ev.detail.authorized);
+    if (!ok && adminLigado) desligarAdmin();
+    else if (ok && !adminLigado) ligarAdmin(true);
+  });
+
+  if (window.GP_WHEN_READY) window.GP_WHEN_READY(iniciarMateriais);
+  else document.addEventListener('gp:ready', iniciarMateriais);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Pensi | Famílias e alunos</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body id="topo" data-gp-page="inicio">
+<div id="gp-root">
+
+<div data-gp-include="topo"></div>
+
+<main id="conteudo">
+
+<section class="hero" data-gp-section>
+<div class="wrap hero-grid">
+<div>
+<p class="eyebrow">Perto da escola. Perto de você.</p>
+<h1>Seu dia a dia na<br>Pensi começa aqui.</h1>
+<p class="intro">Uma dúvida, um novo começo, o próximo passo. Encontre as orientações para viver a escola com mais tranquilidade.</p>
+<form class="searchbox" id="searchform" role="search">
+<input id="search" type="search" aria-label="Buscar no guia" placeholder="O que você precisa encontrar?">
+<button class="btn" type="submit">Buscar</button>
+</form>
+<div class="hints">Experimente: Atlas, uniforme, provas ou adaptação.</div>
+</div>
+<div class="hero-art">
+<img class="photo" src="https://pensi.com.br/wp-content/uploads/2025/06/download-1-1.png" alt="Pensi">
+<div class="float">Cada descoberta.<br>Uma nova história.<small>ISSO TEM CARA DE PENSI</small></div>
+</div>
+</div>
+</section>
+
+<div class="wrap">
+
+<div class="quick">
+<a href="https://atlasedu.com.br/" target="_self"><span>Acessar o Atlas</span><span aria-hidden="true">↗</span></a>
+<a href="calendario.html" target="_self"><span>Consultar calendário</span><span aria-hidden="true">↗</span></a>
+<a href="contatos.html" target="_self"><span>Falar com a escola</span><span aria-hidden="true">↗</span></a>
+</div>
+
+<section class="section" id="explorar" data-gp-section>
+<div class="sectionhead">
+<div>
+<p class="eyebrow">Menos procura. Mais respostas.</p>
+<h2>Como podemos ajudar?</h2>
+<p class="muted">Escolha um assunto e encontre seu próximo passo.</p>
+</div>
+<div class="filters" aria-label="Filtrar assuntos">
+<button type="button" aria-pressed="true" data-filter="">Todos</button>
+<button type="button" aria-pressed="false" data-filter="família">Sou responsável</button>
+<button type="button" aria-pressed="false" data-filter="aluno">Sou aluno</button>
+</div>
+</div>
+<p id="resultcount" class="muted" aria-live="polite"></p>
+
+<div class="grid">
+<a class="card" data-search="Primeiros passos família aluno novo matrícula adaptação" data-audience="família aluno" href="primeirosPassos.html" target="_self">
+<span class="num">01</span>
+<h3>Primeiros passos</h3>
+<p>Checklist de chegada, primeiros acessos e adaptação escolar.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+<a class="card" data-search="Acessos e plataformas atlas agenda edu google sala de aula plurall kanttum senha login boletim notas" data-audience="família aluno" href="acessos.html" target="_self">
+<span class="num">02</span>
+<h3>Acessos e plataformas</h3>
+<p>Atlas, Agenda Edu, Google Sala de Aula, Plurall, Kanttum e conta do aluno.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+<a class="card" data-search="Calendário escolar provas férias feriado eventos agenda unidade turma" data-audience="família aluno" href="calendario.html" target="_self">
+<span class="num">03</span>
+<h3>Calendário escolar</h3>
+<p>Datas por unidade e turma em imagem ou PDF.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+<a class="card" data-search="Materiais e uniformes lista livros uniforme compra segmento" data-audience="família" href="materiais.html" target="_self">
+<span class="num">04</span>
+<h3>Materiais e uniformes</h3>
+<p>Peças autorizadas por segmento e listas de materiais.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+<a class="card" data-search="Avaliações e aprendizagem nota prova simulado substitutiva recuperação média" data-audience="aluno" href="avaliacoes.html" target="_self">
+<span class="num">05</span>
+<h3>Avaliações e aprendizagem</h3>
+<p>Critérios de avaliação, simulados e substitutiva por etapa.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+<a class="card" data-search="Convivência e cuidados medicação dispositivos celular bullying achados e perdidos saúde" data-audience="família aluno" href="convivencia.html" target="_self">
+<span class="num">06</span>
+<h3>Convivência e cuidados</h3>
+<p>Medicação, uso de dispositivos, convivência e achados e perdidos.</p>
+<span class="arrow" aria-hidden="true">↗</span>
+</a>
+
+</div>
+
+<div class="empty" id="empty" hidden>Nenhum assunto encontrado. Tente “Atlas”, “materiais” ou <a href="contatos.html"><u>fale com a escola</u></a>.</div>
+</section>
+
+<section class="welcome" data-gp-section>
+<div>
+<p class="eyebrow">Boas-vindas à família Pensi</p>
+<h2>Chegou agora?<br>Vamos juntos.</h2>
+<p>Os primeiros dias trazem muitas novidades. Comece com estes cuidados e conte com a escola nessa adaptação.</p>
+<a class="btn light" href="primeirosPassos.html" target="_self">Ver primeiros passos <span aria-hidden="true">↗</span></a>
+</div>
+<div class="checklist">
+<label><input type="checkbox"> Conferir meus dados com a unidade</label>
+<label><input type="checkbox"> Organizar os acessos digitais</label>
+<label><input type="checkbox"> Consultar materiais e uniformes</label>
+<label><input type="checkbox"> Confirmar horários e canais de contato</label>
+<span class="progress" id="progress" aria-live="polite">0 de 4 cuidados conferidos</span>
+<small>Checklist pessoal desta visita. Nenhum dado é enviado.</small>
+</div>
+</section>
+
+<section class="section split" data-gp-section>
+<div>
+<p class="eyebrow">Uma conversa de cada vez</p>
+<h2>As dúvidas fazem<br>parte do caminho.</h2>
+<p class="muted">Comece por aqui. Se precisar, a equipe da escola ajuda no próximo passo.</p>
+<a class="back" href="contatos.html" target="_self">Encontrar atendimento ↗</a>
+</div>
+<div>
+<details><summary>Onde encontro o acesso ao Atlas?</summary><p>Use o botão “Acessar o Atlas” no início desta página. O destino é o mesmo indicado pelo site oficial do Pensi. Caso tenha dificuldade com a conta, procure a unidade.</p></details>
+<details><summary>Como consultar a lista de materiais?</summary><p>Solicite à unidade a lista do ano letivo e da série, ou consulte a página “Materiais e uniformes”.</p></details>
+<details><summary>As orientações são iguais em todas as unidades?</summary><p>Horários, serviços e procedimentos podem variar. Confira sempre a unidade e o segmento a que cada informação se aplica.</p></details>
+<details><summary>Este guia substitui os comunicados da escola?</summary><p>O guia concentra orientações de consulta frequente. Os comunicados oficiais continuam sendo a referência para atualizações e situações específicas.</p></details>
+</div>
+</section>
+
+</div>
+</main>
+
+<div data-gp-include="rodape"></div>
+
+</div>
+
+<script>
+/* Interações da home (busca, filtros, checklist) — não interfere no admin/editor */
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.grid .card'));
+  var input=document.getElementById('search');
+  var form=document.getElementById('searchform');
+  var count=document.getElementById('resultcount');
+  var empty=document.getElementById('empty');
+  var filters=[].slice.call(document.querySelectorAll('.filters button'));
+  var aud='';
+  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function apply(){
+    if(!cards.length)return;
+    var q=norm(input?input.value:'').trim(),a=norm(aud),n=0;
+    cards.forEach(function(c){
+      var t=norm(c.getAttribute('data-search')+' '+c.textContent);
+      var ok=(!q||t.indexOf(q)>-1)&&(!a||norm(c.getAttribute('data-audience')).indexOf(a)>-1);
+      c.hidden=!ok; if(ok)n++;
+    });
+    if(count)count.textContent=(q||a)?n+(n===1?' assunto encontrado':' assuntos encontrados'):'';
+    if(empty)empty.hidden=n>0;
+  }
+  if(form)form.addEventListener('submit',function(e){
+    e.preventDefault(); apply();
+    var s=document.getElementById('explorar'); if(s)s.scrollIntoView({behavior:'smooth'});
+  });
+  if(input)input.addEventListener('input',apply);
+  filters.forEach(function(b){b.addEventListener('click',function(){
+    aud=b.getAttribute('data-filter')||'';
+    filters.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    apply();
+  });});
+  var boxes=[].slice.call(document.querySelectorAll('.checklist input')),prog=document.getElementById('progress');
+  function upd(){if(prog)prog.textContent=boxes.filter(function(b){return b.checked;}).length+' de '+boxes.length+' cuidados conferidos';}
+  boxes.forEach(function(b){b.addEventListener('change',upd);});
+  function reset(){
+    if(input)input.value=''; aud='';
+    filters.forEach(function(x,i){x.setAttribute('aria-pressed',i===0?'true':'false');});
+    apply(); upd();
+  }
+  /* o editor/gp-app.js pode redesenhar o conteúdo: recarrega a lista de cards */
+  function reload(){cards=[].slice.call(document.querySelectorAll('.grid .card'));reset();}
+  document.addEventListener('gp:conteudo',reload);
+  document.addEventListener('gp:editar',reload);
+})();
+</script>
+<script src="gp-firebase-config.js"></script>
+<script src="gp-app.js"></script>
+</body>
+</html>

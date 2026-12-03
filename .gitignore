@@ -1,0 +1,6 @@
+.env
+.vercel
+node_modules
+firestore.rules
+dev-server.js
+
