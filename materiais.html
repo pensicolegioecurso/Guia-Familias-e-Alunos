@@ -100,6 +100,8 @@
       <div class="adm-grid">
         <fieldset class="adm-card">
           <span class="adm-card-title">Segmentos</span>
+          <label for="admSegFiltro">Filtrar segmentos cadastrados</label>
+          <input type="search" id="admSegFiltro" placeholder="Buscar segmento">
           <select id="admSegSel"></select>
           <div class="adm-actions">
             <input type="text" id="admNovoSeg" placeholder="Novo segmento" style="flex:2 1 160px">
@@ -110,6 +112,8 @@
 
         <fieldset class="adm-card">
           <span class="adm-card-title">Unidades</span>
+          <label for="admUniFiltro">Filtrar unidades cadastradas</label>
+          <input type="search" id="admUniFiltro" placeholder="Buscar unidade">
           <select id="admUniSel"></select>
           <div class="adm-actions">
             <input type="text" id="admNovaUni" placeholder="Nova unidade" style="flex:2 1 160px">
@@ -163,7 +167,8 @@
         <div class="adm-actions">
           <button type="button" id="admAddPeca" class="adm-primary" style="width:100%">Adicionar peça</button>
         </div>
-        <label>Peças do segmento selecionado</label>
+        <label for="admPecaFiltro">Filtrar peças do segmento selecionado</label>
+        <input type="search" id="admPecaFiltro" placeholder="Buscar por nome ou categoria">
         <div class="adm-list" id="admListaPecas"></div>
       </fieldset>
 
@@ -252,8 +257,11 @@
     el.className = 'adm-status' + (kind ? ' ' + kind : '');
   }
 
-  function segPorId(id){ return DATA.segmentos.find(function(s){ return s.id === id; }); }
-  function uniPorId(id){ return DATA.unidades.find(function(u){ return u.id === id; }); }
+  function segPorId(id){ return DATA.segmentos.find(function(s){ return String(s.id) === String(id); }); }
+  function uniPorId(id){ return DATA.unidades.find(function(u){ return String(u.id) === String(id); }); }
+  function normalizarBusca(valor){
+    return String(valor || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
 
   /* ==========================================
      1. SITE PÚBLICO
@@ -431,22 +439,44 @@
     if (!selSeg || !selUni) return;
 
     var curSeg = selSeg.value, curUni = selUni.value;
+    var filtroSeg = normalizarBusca($('admSegFiltro').value);
+    var filtroUni = normalizarBusca($('admUniFiltro').value);
+    var segmentos = DATA.segmentos.filter(function(s){
+      return normalizarBusca(s.nome).indexOf(filtroSeg) !== -1;
+    });
+    var unidades = DATA.unidades.filter(function(u){
+      return normalizarBusca(u.nome).indexOf(filtroUni) !== -1;
+    });
 
     selSeg.innerHTML = '';
-    DATA.segmentos.forEach(function(s){
+    segmentos.forEach(function(s){
       var opt = document.createElement('option');
       opt.value = s.id; opt.textContent = s.nome;
       selSeg.appendChild(opt);
     });
-    if (curSeg && segPorId(curSeg)) selSeg.value = curSeg;
+    if (!segmentos.length) {
+      var semSegmentos = document.createElement('option');
+      semSegmentos.value = '';
+      semSegmentos.textContent = filtroSeg ? 'Nenhum segmento encontrado' : 'Nenhum segmento cadastrado';
+      selSeg.appendChild(semSegmentos);
+    } else if (segmentos.some(function(s){ return String(s.id) === curSeg; })) {
+      selSeg.value = curSeg;
+    }
 
     selUni.innerHTML = '';
-    DATA.unidades.forEach(function(u){
+    unidades.forEach(function(u){
       var opt = document.createElement('option');
       opt.value = u.id; opt.textContent = u.nome;
       selUni.appendChild(opt);
     });
-    if (curUni && uniPorId(curUni)) selUni.value = curUni;
+    if (!unidades.length) {
+      var semUnidades = document.createElement('option');
+      semUnidades.value = '';
+      semUnidades.textContent = filtroUni ? 'Nenhuma unidade encontrada' : 'Nenhuma unidade cadastrada';
+      selUni.appendChild(semUnidades);
+    } else if (unidades.some(function(u){ return String(u.id) === curUni; })) {
+      selUni.value = curUni;
+    }
 
     // checkboxes de segmentos (preserva marcados)
     var segsBox = $('admPecaSegs');
@@ -456,7 +486,7 @@
       var lbl = document.createElement('label');
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.value = s.id;
-      if (marcados.indexOf(s.id) !== -1) cb.checked = true;
+      if (marcados.indexOf(String(s.id)) !== -1) cb.checked = true;
       lbl.appendChild(cb);
       lbl.appendChild(document.createTextNode(' ' + s.nome));
       segsBox.appendChild(lbl);
@@ -494,27 +524,42 @@
     // peças
     var listaPecas = $('admListaPecas');
     listaPecas.innerHTML = '';
-    if (seg && seg.pecas.length) {
-      seg.pecas.forEach(function(p){
+    var filtroPeca = normalizarBusca($('admPecaFiltro').value);
+    var pecas = seg ? seg.pecas.filter(function(p){
+      return normalizarBusca((p.nome || '') + ' ' + (p.cat || '')).indexOf(filtroPeca) !== -1;
+    }) : [];
+    if (pecas.length) {
+      pecas.forEach(function(p){
         var row = document.createElement('div');
         row.className = 'adm-item';
         row.innerHTML =
           '<img class="adm-thumb" src="' + escapeHtml(p.imgUrl || BLANK_100) + '" alt="">' +
           '<span class="nome">' + escapeHtml(p.nome) + ' <small style="font-weight:400;color:#777">· ' + escapeHtml(p.cat || '') + '</small></span>';
         var del = document.createElement('button');
-        del.type = 'button'; del.textContent = 'Excluir';
+        del.type = 'button'; del.textContent = 'Excluir peça';
         del.onclick = function(){
-          if (!confirm('Excluir esta peça de todos os segmentos?')) return;
-          DATA.segmentos.forEach(function(s){
-            s.pecas = s.pecas.filter(function(item){ return item.id !== p.id; });
-          });
+          var hasId = p.id !== undefined && p.id !== null && p.id !== '';
+          var pergunta = hasId
+            ? 'Excluir esta peça de todos os segmentos?'
+            : 'Excluir esta peça apenas do segmento selecionado?';
+          if (!confirm(pergunta)) return;
+          if (hasId) {
+            DATA.segmentos.forEach(function(s){
+              s.pecas = s.pecas.filter(function(item){ return item.id !== p.id; });
+            });
+          } else {
+            seg.pecas = seg.pecas.filter(function(item){ return item !== p; });
+          }
+          setStatus($('admStatusPub'), 'Peça removida. Clique em “Publicar” para salvar a alteração.', '');
           renderAdminListas(); renderPublico();
         };
         row.appendChild(del);
         listaPecas.appendChild(row);
       });
     } else {
-      listaPecas.innerHTML = '<p class="adm-vazio">Nenhuma peça neste segmento.</p>';
+      listaPecas.innerHTML = '<p class="adm-vazio">' +
+        (seg && filtroPeca ? 'Nenhuma peça encontrada com esse filtro.' : 'Nenhuma peça neste segmento.') +
+        '</p>';
     }
 
     // looks
@@ -591,18 +636,22 @@
 
     $('admSegSel').onchange = renderAdminListas;
     $('admUniSel').onchange = renderAdminListas;
+    $('admSegFiltro').oninput = renderAdminSelects;
+    $('admUniFiltro').oninput = renderAdminSelects;
+    $('admPecaFiltro').oninput = renderAdminListas;
 
     $('admAddSeg').onclick = function(){
       var nome = $('admNovoSeg').value.trim();
       if (!nome) return;
       DATA.segmentos.push({ id: gerarId(), nome: nome, pecas: [], looks: [] });
       $('admNovoSeg').value = '';
+      $('admSegFiltro').value = '';
       renderAdminSelects(); renderPublico();
     };
     $('admRemSeg').onclick = function(){
       var id = $('admSegSel').value;
       if (!id || !confirm('Remover este segmento (peças exclusivas dele e fotos do look serão perdidas)?')) return;
-      DATA.segmentos = DATA.segmentos.filter(function(s){ return s.id !== id; });
+      DATA.segmentos = DATA.segmentos.filter(function(s){ return String(s.id) !== String(id); });
       renderAdminSelects(); renderPublico();
     };
     $('admAddUni').onclick = function(){
@@ -610,12 +659,13 @@
       if (!nome) return;
       DATA.unidades.push({ id: gerarId(), nome: nome, lojas: [] });
       $('admNovaUni').value = '';
+      $('admUniFiltro').value = '';
       renderAdminSelects(); renderPublico();
     };
     $('admRemUni').onclick = function(){
       var id = $('admUniSel').value;
       if (!id || !confirm('Remover esta unidade e suas lojas?')) return;
-      DATA.unidades = DATA.unidades.filter(function(u){ return u.id !== id; });
+      DATA.unidades = DATA.unidades.filter(function(u){ return String(u.id) !== String(id); });
       renderAdminSelects(); renderPublico();
     };
 
@@ -682,6 +732,7 @@
           if (s) s.pecas.push(nova);
         });
         $('admPecaNome').value = ''; $('admPecaCat').value = ''; $('admPecaFile').value = '';
+        $('admPecaFiltro').value = '';
         $('admPecaPreview').classList.remove('on');
         arquivosPendentes.pecaImg = null;
         renderAdminListas(); renderPublico();
@@ -742,12 +793,6 @@
       if (!Array.isArray(u.lojas)) u.lojas = [];
     });
 
-    if (!DATA.unidades.length) {
-      DATA.unidades = [
-        { id: 'cf',     nome: 'Cabo Frio',             lojas: [] },
-        { id: 'campos', nome: 'Campos dos Goytacazes', lojas: [] }
-      ];
-    }
   }
 
   function iniciarMateriais(){

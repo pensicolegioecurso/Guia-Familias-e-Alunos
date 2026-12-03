@@ -294,8 +294,10 @@ dialog#detail #close{position:absolute;top:10px;right:10px;width:36px;height:36p
 #adminMateriais .adm-card-title{display:block;margin:0 0 14px;font:700 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#222;padding:0}
 #adminMateriais label{display:block;margin:12px 0 5px;font:700 12px Arial,sans-serif;color:#444;text-transform:uppercase;letter-spacing:.5px}
 #adminMateriais input[type=text],
+#adminMateriais input[type=search],
 #adminMateriais select{display:block;width:100%;max-width:100%;margin-bottom:8px;padding:11px 13px;border:1px solid #ccc;border-radius:10px;background:#fff;font:14px Arial,sans-serif;color:#202020}
 #adminMateriais input[type=text]:focus,
+#adminMateriais input[type=search]:focus,
 #adminMateriais select:focus{outline:none;border-color:#222;box-shadow:0 0 0 3px rgba(255,207,0,.35)}
 #adminMateriais .adm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #adminMateriais .adm-actions>*{flex:1 1 auto;max-width:100%;margin-bottom:0}

@@ -272,7 +272,7 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
 </div>
 </main>
 
-<button id="btnAdminCalendario" type="button" aria-label="Abrir ou fechar a administração do calendário">📅 Gerenciar calendário</button>
+<button id="btnAdminCalendario" type="button" aria-label="Abrir ou fechar a administração do calendário"> Gerenciar calendário</button>
 
 <div data-gp-include="rodape"></div>
 
@@ -784,7 +784,7 @@ function mostrarArquivo(view, turma) {
     var adm = $('adminCalendario');
     var btn = $('btnAdminCalendario');
     if (adm) adm.classList.remove('on');
-    if (btn) btn.textContent = '📅 Gerenciar calendário';
+    if (btn) btn.textContent = ' Gerenciar calendário';
   }
 
   function bindAdminPanel() {
@@ -794,7 +794,7 @@ function mostrarArquivo(view, turma) {
     var btnAdm = $('btnAdminCalendario');
     if (btnAdm) {
       btnAdm.classList.add('on');
-      btnAdm.textContent = adm.classList.contains('on') ? '✕ Fechar calendário' : '📅 Gerenciar calendário';
+      btnAdm.textContent = adm.classList.contains('on') ? '✕ Fechar calendário' : ' Gerenciar calendário';
       btnAdm.onclick = function() {
         if (adm.classList.contains('on')) fecharAdminCal();
         else abrirAdminCal();
@@ -1002,8 +1002,7 @@ function mostrarArquivo(view, turma) {
 
       if (!DATA.unidades.length) {
         DATA.unidades = [
-          { id: 'cf', nome: 'Cabo Frio', turmas: [] },
-          { id: 'campos', nome: 'Campos dos Goytacazes', turmas: [] }
+         
         ];
       }
 
@@ -1014,7 +1013,7 @@ function mostrarArquivo(view, turma) {
       console.error('carregarGuia:', e);
       DATA = {
         unidades: [
-          { id: 'cf', nome: 'Cabo Frio', turmas: [] }
+        
         ],
         textos: {}
       };
