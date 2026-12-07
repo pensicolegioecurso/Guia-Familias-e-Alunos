@@ -14,6 +14,37 @@
   var db = null;
   var auth = null;
   var initPromise = null;
+  var DRIVE_ADMIN_EMAIL = 'conecta@pensi.com.br';
+  var EDITORS_DOC = 'config/editors';
+
+  function getStaticEditors() {
+    return (CFG.editorEmails || []).map(function (email) {
+      return String(email).trim().toLowerCase();
+    }).filter(Boolean);
+  }
+
+  function loadDynamicPages() {
+    return db.collection('pages').where('dynamicPage', '==', true).get().then(function (snap) {
+      return snap.docs.map(function (doc) {
+        var data = doc.data() || {};
+        return {
+          id: doc.id,
+          title: String(data.title || data.slug || doc.id),
+          path: '/paginas/' + encodeURIComponent(String(data.slug || ''))
+        };
+      }).filter(function (page) {
+        return page.path !== '/paginas/';
+      }).sort(function (a, b) {
+        return a.title.localeCompare(b.title, 'pt-BR');
+      });
+    });
+  }
+
+  function loadPageCatalog() {
+    return loadDynamicPages().then(function (dynamicPages) {
+      return (CFG.pages || []).concat(dynamicPages);
+    });
+  }
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -46,17 +77,33 @@
   function checkEmailAllowed(email) {
     if (!email) return Promise.resolve(false);
     var norm = String(email).trim().toLowerCase();
-    var staticList = (CFG.editorEmails || []).map(function (e) {
-      return String(e).trim().toLowerCase();
-    });
-    if (staticList.indexOf(norm) !== -1) return Promise.resolve(true);
     if (!db) return Promise.resolve(false);
-    return db.collection('config').doc('editors').get().then(function (snap) {
-      if (!snap.exists) return false;
+    var ref = db.doc(EDITORS_DOC);
+    return ref.get().then(function (snap) {
+      if (!snap.exists) {
+        if (norm !== DRIVE_ADMIN_EMAIL) return false;
+        var initialEditors = getStaticEditors();
+        if (initialEditors.indexOf(DRIVE_ADMIN_EMAIL) === -1) {
+          initialEditors.push(DRIVE_ADMIN_EMAIL);
+        }
+        return ref.set({ emails: initialEditors }).then(function () {
+          return true;
+        });
+      }
       var data = snap.data() || {};
       var arr = Array.isArray(data.emails) ? data.emails : [];
+      if (norm === DRIVE_ADMIN_EMAIL && !arr.some(function (item) {
+        return String(item).trim().toLowerCase() === DRIVE_ADMIN_EMAIL;
+      })) {
+        return ref.update({
+          emails: firebase.firestore.FieldValue.arrayUnion(DRIVE_ADMIN_EMAIL)
+        }).then(function () {
+          return true;
+        });
+      }
       return arr.some(function (e) { return String(e).trim().toLowerCase() === norm; });
     }).catch(function () {
+      console.error('Não foi possível verificar a lista de editores no Firestore.');
       return false;
     });
   }
@@ -116,6 +163,12 @@
       var a = links[i];
       var orig = a.getAttribute('href');
       var mapped = mapLegacyHref(orig);
+      if (mapped === orig && document.body.getAttribute('data-gp-dynamic') === '1' &&
+        orig && orig.charAt(0) !== '#' && orig.charAt(0) !== '/' &&
+        !/^(mailto:|tel:|javascript:|https?:)/i.test(orig)) {
+        var relativeUrl = new URL(orig, window.location.origin + '/');
+        mapped = relativeUrl.pathname + relativeUrl.search + relativeUrl.hash;
+      }
       if (mapped !== orig) {
         a.setAttribute('href', mapped);
       }
@@ -211,6 +264,80 @@
       return userAuthorized;
     },
 
+    isDriveAdmin: function () {
+      return !!(authUser && String(authUser.email || '').trim().toLowerCase() === DRIVE_ADMIN_EMAIL);
+    },
+
+    listarPaginas: function () {
+      return initFirebase().then(function () {
+        return loadPageCatalog();
+      });
+    },
+
+    listarEditores: function () {
+      return initFirebase().then(function () {
+        exigirEditor();
+        return db.doc(EDITORS_DOC).get();
+      }).then(function (snap) {
+        if (!snap.exists) throw new Error('A lista de editores ainda não foi inicializada. Entre como conecta@pensi.com.br.');
+        var emails = snap.data().emails;
+        return Array.isArray(emails) ? emails.slice().sort() : [];
+      });
+    },
+
+    adicionarEditor: function (email) {
+      return initFirebase().then(function () {
+        exigirEditor();
+        var norm = String(email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) {
+          throw new Error('Informe um endereço de e-mail válido.');
+        }
+        return db.doc(EDITORS_DOC).update({
+          emails: firebase.firestore.FieldValue.arrayUnion(norm)
+        }).then(function () {
+          return norm;
+        });
+      });
+    },
+
+    criarPagina: function (title, slug) {
+      return initFirebase().then(function () {
+        exigirEditor();
+        var pageTitle = String(title || '').trim();
+        var pageSlug = String(slug || '').trim().toLowerCase();
+        if (!pageTitle || pageTitle.length > 100) {
+          throw new Error('O título deve ter entre 1 e 100 caracteres.');
+        }
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pageSlug) || pageSlug.length > 60) {
+          throw new Error('O endereço deve conter apenas letras sem acento, números e hífens.');
+        }
+
+        var pageId = 'custom-' + pageSlug;
+        var pageRef = db.collection('pages').doc(pageId);
+        var escapedTitle = pageTitle.replace(/[&<>"']/g, function (char) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+        });
+        var html = '<div data-gp-include="topo"></div>' +
+          '<main id="conteudo" class="wrap"><section class="section" data-gp-section>' +
+          '<h1>' + escapedTitle + '</h1><p>Edite esta página e publique quando estiver pronta.</p>' +
+          '</section></main><div data-gp-include="rodape"></div>';
+        return db.runTransaction(function (transaction) {
+          return transaction.get(pageRef).then(function (snap) {
+            if (snap.exists) throw new Error('Já existe uma página com esse endereço.');
+            transaction.set(pageRef, {
+              dynamicPage: true,
+              title: pageTitle,
+              slug: pageSlug,
+              html: html,
+              criadoEm: new Date().toISOString(),
+              criadoPor: authUser.email || ''
+            });
+            return { id: pageId, title: pageTitle, path: '/paginas/' + pageSlug };
+          });
+        });
+      });
+    },
+
     loginGoogle: function () {
       return initFirebase().then(function () {
         var provider = new firebase.auth.GoogleAuthProvider();
@@ -262,15 +389,21 @@
 
     carregarGuia: function (pagina) {
       return initFirebase().then(function () {
-        return db.collection('pages').doc(String(pagina || 'inicio')).get();
-      }).then(function (doc) {
+        return Promise.all([
+          db.collection('pages').doc(String(pagina || 'inicio')).get(),
+          loadPageCatalog()
+        ]);
+      }).then(function (results) {
+        var doc = results[0];
         var dados = null;
         var html = null;
+        var pageTitle = '';
         if (doc.exists) {
           var d = doc.data() || {};
           if (d.html) {
             html = d.html;
           }
+          pageTitle = String(d.title || '');
           if (PAGINAS_DADOS.indexOf(pagina) !== -1) {
             dados = d.dados || (d._tipo === 'dados' ? d : null);
           }
@@ -278,8 +411,10 @@
         return {
           autorizado: userAuthorized,
           html: html,
+          titulo: pageTitle,
+          naoEncontrada: String(pagina || '').indexOf('custom-') === 0 && !doc.exists,
           dados: dados,
-          paginasSite: CFG.pages || [],
+          paginasSite: results[1],
           extensoes: userAuthorized ? EXTENSOES : [],
           limiteMB: LIMITE_MB
         };
@@ -544,7 +679,8 @@
   }
 
   function fetchText(url) {
-    return fetch(url).then(function (r) {
+    var assetUrl = url.charAt(0) === '/' ? url : '/' + url;
+    return fetch(assetUrl).then(function (r) {
       if (!r.ok) throw new Error('Falha ao carregar ' + url);
       return r.text();
     }).then(function (txt) {
@@ -624,17 +760,17 @@
   function mountEditorModules() {
     if (editorMounted || !userAuthorized) return Promise.resolve();
     editorMounted = true;
-    loadCss('editor.css');
-    return fetchText('editor.html').then(function (h) {
+    loadCss('/editor.css');
+    return fetchText('/editor.html').then(function (h) {
       mountFragment(h, document.body);
     }).then(function () {
-      return loadScript('editor.js');
+      return loadScript('/editor.js');
     }).then(function () {
-      return loadScript('editorPlus.js');
+      return loadScript('/editorPlus.js');
     }).then(function () {
-      return loadScript('EditorMover.js');
+      return loadScript('/EditorMover.js');
     }).then(function () {
-      return loadScript('editorListas.js');
+      return loadScript('/editorListas.js');
     }).catch(function (e) {
       editorMounted = false;
       console.error('Erro ao carregar módulos do editor:', e);
@@ -658,34 +794,37 @@
         return;
       }
 
-      loadCss('editor.css');
+      loadCss('/editor.css');
 
-      return injectPartials().then(function () {
+      var loadSaved = Promise.resolve();
+      if (root) {
+        loadSaved = API.carregarGuia(page).then(function (r) {
+          if (r && r.naoEncontrada) {
+            root.innerHTML = '<main class="wrap"><h1>Página não encontrada</h1><p>O endereço pode estar incorreto ou a página foi removida.</p></main>';
+            return;
+          }
+          if (r && r.html) {
+            root.innerHTML = r.html;
+            root.setAttribute('data-gp-hydrated', '1');
+            normalizeLinks(root);
+          }
+          if (r && r.titulo) document.title = r.titulo + ' | Guia Pensi';
+        }).catch(function (e) {
+          console.warn('Firestore carregarGuia:', e);
+        });
+      }
+
+      return loadSaved.then(function () {
         if (root) normalizeLinks(root);
-
-        // Carrega a versão HTML publicada do Firestore se houver (inclusive em páginas com painel admin).
-        var loadSaved = Promise.resolve();
-        if (root) {
-          loadSaved = API.carregarGuia(page).then(function (r) {
-            if (r && r.html) {
-              root.innerHTML = r.html;
-              root.setAttribute('data-gp-hydrated', '1');
-              normalizeLinks(root);
-            }
-          }).catch(function (e) {
-            console.warn('Firestore carregarGuia:', e);
-          });
-        }
-
-        return loadSaved;
+        return injectPartials();
       }).then(function () {
-        return loadScript('scriptGuia.js');
+        return loadScript('/scriptGuia.js');
       }).then(function () {
         // Editor visual só é carregado e exibido para usuários autenticados e autorizados.
         if (userAuthorized) {
           return mountEditorModules();
         }
-        return loadScript('editorPlus.js');
+        return loadScript('/editorPlus.js');
       }).then(function () {
         if (root) normalizeLinks(root);
 

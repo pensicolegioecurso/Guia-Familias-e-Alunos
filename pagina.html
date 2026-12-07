@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Pensi</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/estiloGuia.css">
+</head>
+<body id="topo" data-gp-dynamic="1" data-gp-page="custom-invalida">
+<script>
+(function () {
+  var pathMatch = /^\/paginas\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i.exec(window.location.pathname);
+  var slug = pathMatch ? pathMatch[1] : new URLSearchParams(window.location.search).get('slug');
+  if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) {
+    document.body.setAttribute('data-gp-page', 'custom-' + slug.toLowerCase());
+  }
+})();
+</script>
+<div id="gp-root">
+<main class="wrap"><p>Carregando página...</p></main>
+</div>
+<script src="/gp-firebase-config.js"></script>
+<script src="/gp-app.js"></script>
+</body>
+</html>

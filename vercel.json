@@ -12,7 +12,8 @@
     { "source": "/convivencia", "destination": "/convivencia.html" },
     { "source": "/materiais", "destination": "/materiais.html" },
     { "source": "/proposta", "destination": "/proposta.html" },
-    { "source": "/login", "destination": "/login.html" }
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/paginas/:slug", "destination": "/pagina.html?slug=:slug" }
   ],
   "headers": [
     {

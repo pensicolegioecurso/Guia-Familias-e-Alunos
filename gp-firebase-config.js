@@ -14,7 +14,10 @@
     editorEmails: [
       'conecta@pensi.com.br',
       'silvia.soares@pensi.com.br',
-      'alexandre.macedo@pensi.com'
+      'alexandre.macedo@pensi.com',
+      'jessica.silva@pensi.com.br',
+      'luciana.vidal@pensi.com.br',
+      'rafaela.quintella@pensi.com.br'
     ],
     extensoes: [
       'jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf',

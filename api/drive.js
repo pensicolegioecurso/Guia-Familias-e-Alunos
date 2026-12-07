@@ -5,10 +5,9 @@ const { Readable } = require('stream');
 const { google } = require('googleapis');
 
 const PROJECT_ID = 'guia-pensi';
+const DRIVE_ADMIN_EMAIL = 'conecta@pensi.com.br';
 const DEFAULT_EDITORS = [
   'conecta@pensi.com.br',
-  'silvia.soares@pensi.com.br',
-  'alexandre.macedo@pensi.com'
 ];
 
 const LIMITE_MB = 15;
@@ -50,6 +49,26 @@ function getAllowedEditors() {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
   return envList.length ? envList : DEFAULT_EDITORS;
+}
+
+async function getFirestoreEditors(idToken) {
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/config/editors`;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${idToken}` }
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error('Não foi possível verificar a lista de editores no Firestore.');
+  }
+
+  const document = await response.json();
+  const values = document.fields &&
+    document.fields.emails &&
+    document.fields.emails.arrayValue &&
+    document.fields.emails.arrayValue.values;
+  return Array.isArray(values)
+    ? values.map((value) => String(value.stringValue || '').trim().toLowerCase()).filter(Boolean)
+    : [];
 }
 
 async function fetchFirebaseCerts() {
@@ -132,8 +151,20 @@ async function requireEditor(req) {
 
   const decoded = await verifyFirebaseIdToken(m[1]);
   const email = String(decoded.email || '').trim().toLowerCase();
-  if (!email || !getAllowedEditors().includes(email)) {
+  const firestoreEditors = await getFirestoreEditors(m[1]);
+  const allowedEditors = firestoreEditors || getAllowedEditors();
+  if (!email || !allowedEditors.includes(email)) {
     const err = new Error('Você não tem autorização para esta ação.');
+    err.status = 403;
+    throw err;
+  }
+  return decoded;
+}
+
+async function requireDriveAdmin(req) {
+  const decoded = await requireEditor(req);
+  if (String(decoded.email || '').trim().toLowerCase() !== DRIVE_ADMIN_EMAIL) {
+    const err = new Error('A conexão do Google Drive só pode ser administrada por conecta@pensi.com.br.');
     err.status = 403;
     throw err;
   }
@@ -358,7 +389,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'GET' && action === 'oauthStart') {
-      await requireEditor(req);
+      await requireDriveAdmin(req);
       const { clientId, clientSecret } = getOAuthClientConfig();
       if (!clientId || !clientSecret) {
         return res.status(400).json({ error: 'GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET não encontrados.' });
