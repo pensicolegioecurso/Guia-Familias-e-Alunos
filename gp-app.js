@@ -281,7 +281,16 @@
       }).then(function (snap) {
         if (!snap.exists) throw new Error('A lista de editores ainda não foi inicializada. Entre como conecta@pensi.com.br.');
         var emails = snap.data().emails;
-        return Array.isArray(emails) ? emails.slice().sort() : [];
+        if (!Array.isArray(emails)) return [];
+        var seen = {};
+        return emails.reduce(function (unique, email) {
+          var normalized = String(email || '').trim().toLowerCase();
+          if (normalized && !seen[normalized]) {
+            seen[normalized] = true;
+            unique.push(normalized);
+          }
+          return unique;
+        }, []).sort();
       });
     },
 
@@ -311,8 +320,16 @@
         if (norm === currentEmail) {
           throw new Error('Você não pode remover sua própria permissão.');
         }
-        return db.doc(EDITORS_DOC).update({
-          emails: firebase.firestore.FieldValue.arrayRemove(norm)
+        var editorsRef = db.doc(EDITORS_DOC);
+        return editorsRef.get().then(function (snap) {
+          if (!snap.exists) throw new Error('A lista de editores não foi encontrada.');
+          var emails = snap.data().emails;
+          if (!Array.isArray(emails)) throw new Error('A lista de editores está inválida.');
+          return editorsRef.update({
+            emails: emails.filter(function (item) {
+              return String(item || '').trim().toLowerCase() !== norm;
+            })
+          });
         }).then(function () {
           return norm;
         });

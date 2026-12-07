@@ -223,12 +223,16 @@
     });
   }
 
+  var editorListRenderId = 0;
+
   function renderEditorList() {
+    var renderId = ++editorListRenderId;
     var status = $('gpEditorStatus');
     var list = $('gpEditorList');
     status.textContent = 'Carregando editores...';
     list.innerHTML = '';
     window.GP_API.listarEditores().then(function (emails) {
+      if (renderId !== editorListRenderId) return;
       status.textContent = emails.length + (emails.length === 1 ? ' editor autorizado.' : ' editores autorizados.');
       var currentEmail = String((window.GP_API.getUser() || {}).email || '').trim().toLowerCase();
       emails.forEach(function (email) {
@@ -261,6 +265,7 @@
         list.appendChild(item);
       });
     }).catch(function (error) {
+      if (renderId !== editorListRenderId) return;
       status.textContent = error.message || 'Não foi possível carregar a lista de editores.';
     });
   }
