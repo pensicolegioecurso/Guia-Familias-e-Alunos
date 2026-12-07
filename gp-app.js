@@ -300,6 +300,57 @@
       });
     },
 
+    removerEditor: function (email) {
+      return initFirebase().then(function () {
+        exigirEditor();
+        var norm = String(email || '').trim().toLowerCase();
+        var currentEmail = String((authUser && authUser.email) || '').trim().toLowerCase();
+        if (!norm || norm === DRIVE_ADMIN_EMAIL) {
+          throw new Error('A permissão de conecta@pensi.com.br não pode ser removida.');
+        }
+        if (norm === currentEmail) {
+          throw new Error('Você não pode remover sua própria permissão.');
+        }
+        return db.doc(EDITORS_DOC).update({
+          emails: firebase.firestore.FieldValue.arrayRemove(norm)
+        }).then(function () {
+          return norm;
+        });
+      });
+    },
+
+    removerPagina: function (pagina) {
+      return initFirebase().then(function () {
+        exigirEditor();
+        var pageId = String(pagina || '');
+        if (!/^custom-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pageId)) {
+          throw new Error('Somente páginas criadas pelo painel podem ser excluídas.');
+        }
+
+        var pageRef = db.collection('pages').doc(pageId);
+        return pageRef.get().then(function (pageDoc) {
+          if (!pageDoc.exists || !(pageDoc.data() || {}).dynamicPage) {
+            throw new Error('A página não existe ou não pode ser excluída.');
+          }
+
+          function deleteVersions() {
+            return pageRef.collection('versions').limit(400).get().then(function (snap) {
+              if (snap.empty) return pageRef.delete();
+              var batch = db.batch();
+              snap.docs.forEach(function (version) {
+                batch.delete(version.ref);
+              });
+              return batch.commit().then(deleteVersions);
+            });
+          }
+
+          return deleteVersions();
+        }).then(function () {
+          return pageId;
+        });
+      });
+    },
+
     criarPagina: function (title, slug) {
       return initFirebase().then(function () {
         exigirEditor();
@@ -391,7 +442,10 @@
       return initFirebase().then(function () {
         return Promise.all([
           db.collection('pages').doc(String(pagina || 'inicio')).get(),
-          loadPageCatalog()
+          loadPageCatalog().catch(function (error) {
+            console.warn('Firestore listar páginas:', error);
+            return CFG.pages || [];
+          })
         ]);
       }).then(function (results) {
         var doc = results[0];
@@ -783,6 +837,22 @@
     var page = (document.body.getAttribute('data-gp-page') || 'inicio').trim().toLowerCase();
     var params = new URLSearchParams(window.location.search);
 
+    function showDynamicPageError(error) {
+      if (!root || document.body.getAttribute('data-gp-dynamic') !== '1') return;
+      var main = document.createElement('main');
+      main.className = 'wrap';
+      var title = document.createElement('h1');
+      title.textContent = 'Não foi possível carregar esta página';
+      var message = document.createElement('p');
+      message.textContent = error && error.message
+        ? error.message
+        : 'Verifique sua conexão e se as regras do Firestore foram publicadas.';
+      main.appendChild(title);
+      main.appendChild(message);
+      root.textContent = '';
+      root.appendChild(main);
+    }
+
     initFirebase().then(function (authState) {
       if (page === 'login') {
         isReady = true;
@@ -811,6 +881,7 @@
           if (r && r.titulo) document.title = r.titulo + ' | Guia Pensi';
         }).catch(function (e) {
           console.warn('Firestore carregarGuia:', e);
+          showDynamicPageError(e);
         });
       }
 
@@ -837,6 +908,7 @@
       });
     }).catch(function (err) {
       console.error('Erro ao inicializar Guia Pensi:', err);
+      showDynamicPageError(err);
       isReady = true;
       readyCallbacks.forEach(function (fn) {
         try { fn(); } catch (e) {}
