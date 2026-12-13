@@ -11,6 +11,8 @@
   var isReady = false;
   var authUser = null;
   var userAuthorized = false;
+  var verifiedAuthUid = null;
+  var authStateVersion = 0;
   var db = null;
   var auth = null;
   var initPromise = null;
@@ -102,9 +104,6 @@
         });
       }
       return arr.some(function (e) { return String(e).trim().toLowerCase() === norm; });
-    }).catch(function () {
-      console.error('Não foi possível verificar a lista de editores no Firestore.');
-      return false;
     });
   }
 
@@ -119,15 +118,29 @@
       return new Promise(function (resolve) {
         var resolved = false;
         auth.onAuthStateChanged(function (user) {
+          var version = ++authStateVersion;
           authUser = user || null;
           checkEmailAllowed(user ? user.email : '').then(function (ok) {
+            if (version !== authStateVersion) return;
             userAuthorized = !!(user && ok);
+            verifiedAuthUid = userAuthorized ? user.uid : null;
             if (!resolved) {
               resolved = true;
               resolve({ user: authUser, authorized: userAuthorized });
             }
             document.dispatchEvent(new CustomEvent('gp:auth', {
               detail: { user: authUser, authorized: userAuthorized }
+            }));
+          }).catch(function (error) {
+            if (version !== authStateVersion) return;
+            console.error('Não foi possível verificar a lista de editores no Firestore:', error);
+            userAuthorized = !!(user && user.uid === verifiedAuthUid && userAuthorized);
+            if (!resolved) {
+              resolved = true;
+              resolve({ user: authUser, authorized: userAuthorized });
+            }
+            document.dispatchEvent(new CustomEvent('gp:auth', {
+              detail: { user: authUser, authorized: userAuthorized, verificationError: error }
             }));
           });
         });
@@ -415,10 +428,12 @@
         return checkEmailAllowed(cred.user ? cred.user.email : '').then(function (ok) {
           authUser = cred.user;
           userAuthorized = ok;
+          verifiedAuthUid = ok && cred.user ? cred.user.uid : null;
           if (!ok) {
             return auth.signOut().then(function () {
               authUser = null;
               userAuthorized = false;
+              verifiedAuthUid = null;
               throw new Error('Este e-mail não tem permissão de edição no Guia Pensi.');
             });
           }
@@ -434,10 +449,12 @@
         return checkEmailAllowed(cred.user ? cred.user.email : '').then(function (ok) {
           authUser = cred.user;
           userAuthorized = ok;
+          verifiedAuthUid = ok && cred.user ? cred.user.uid : null;
           if (!ok) {
             return auth.signOut().then(function () {
               authUser = null;
               userAuthorized = false;
+              verifiedAuthUid = null;
               throw new Error('Este e-mail não tem permissão de edição no Guia Pensi.');
             });
           }
@@ -452,6 +469,7 @@
       }).then(function () {
         authUser = null;
         userAuthorized = false;
+        verifiedAuthUid = null;
       });
     },
 
