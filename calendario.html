@@ -972,7 +972,7 @@ function mostrarArquivo(view, turma) {
   }
 
   function ligarAdmin(autorizado) {
-    if (!autorizado || adminLigado) return;
+    if (!autorizado) return;
     adminLigado = true;
     bindAdminPanel();
   }
