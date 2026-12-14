@@ -88,7 +88,7 @@ function refresh(){
 
   $('gpeLsSel').hidden=!curSelect;
   $('gpeLsArea').hidden=!curSec;
-  box.style.display=(curSelect||curSec)?'block':'none';
+  box.style.display='block';
 
   if(curSelect){
     var attr=extraAttr(curSelect);
@@ -98,6 +98,61 @@ function refresh(){
       :'Extra não é usado nesta lista.';
     $('gpeLsTa').value=toText(curSelect);
   }
+
+  function createChooser(){
+    var chooser=document.createElement('div');
+    chooser.className='chooser';
+    chooser.setAttribute('data-key','item');
+
+    var label=document.createElement('label');
+    label.textContent='Escolha uma opção';
+    var select=document.createElement('select');
+    var option=document.createElement('option');
+    option.value='novo';
+    option.textContent='Nova opção';
+    select.appendChild(option);
+    label.appendChild(select);
+    chooser.appendChild(label);
+
+    var answer=document.createElement('div');
+    answer.className='answer';
+    answer.setAttribute('aria-live','polite');
+    chooser.appendChild(answer);
+
+    var detail={element:chooser,inserted:false};
+    document.dispatchEvent(new CustomEvent('gp:insert-element',{detail:detail}));
+    if(!detail.inserted)return;
+
+    curSelect=select;
+    curSec=null;
+    $('gpeLsSel').hidden=false;
+    $('gpeLsArea').hidden=true;
+    box.style.display='block';
+    $('gpeLsFmt').textContent='Extra não é usado nesta lista.';
+    $('gpeLsTa').value=toText(select);
+    changed();
+    say('Seletor criado. Edite as opções e clique em Aplicar lista.');
+  }
+
+  document.addEventListener('gp:insert-element',function(ev){
+    var d=ev&&ev.detail;
+    if(!d||!d.element)return;
+    var el=d.element;
+    var selected=document.querySelector('[data-gpe-sel]');
+    var container=selected&&selected.matches('div,section,article,aside,main,ul,ol,details,form,table,header,footer,nav')?selected:null;
+    if(container){
+      container.appendChild(el);
+    }else if(selected&&selected.parentNode){
+      selected.parentNode.insertBefore(el,selected.nextSibling);
+    }else{
+      var main=document.getElementById('conteudo')||document.getElementById('gp-root');
+      if(main)main.appendChild(el);
+    }
+    d.inserted=true;
+    root.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+
+  $('gpeCreateChooser').addEventListener('click',createChooser);
   if(curSec)$('gpeLsAreaIn').value=curSec.getAttribute('data-area')||'';
 }
 
@@ -112,6 +167,32 @@ setInterval(poll,300);
 function directKids(p,tag){
   return Array.prototype.filter.call(p.children,function(c){return c.tagName===tag;});
 }
+
+function chooserSelect(ch){
+  if(!ch)return null;
+  var kids=ch.children;
+  for(var i=0;i<kids.length;i++){
+    if(kids[i].tagName==='LABEL'){
+      var s=kids[i].querySelector('select');
+      if(s)return s;
+    }
+  }
+  return null;
+}
+
+document.addEventListener('gp:selector-section-deleted',function(ev){
+  var d=ev&&ev.detail;
+  if(!d||!d.option||!d.chooser)return;
+  var s=chooserSelect(d.chooser);
+  if(!s)return;
+  Array.prototype.forEach.call(s.options,function(o){
+    if(o.value===d.option)o.parentNode.removeChild(o);
+  });
+  d.removed=true;
+  curSelect=s;
+  $('gpeLsTa').value=toText(s);
+  changed();
+});
 
 function apply(){
   var s=curSelect;

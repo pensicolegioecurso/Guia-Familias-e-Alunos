@@ -2,7 +2,7 @@
   'use strict';
 
   var CFG = window.GP_CONFIG || {};
-  var PAGINAS_DADOS = ['calendario', 'materiais'];
+  var PAGINAS_DADOS = ['calendario', 'lista-materiais', 'materiais'];
   var MAX_VERSOES = CFG.maxVersoes || 25;
   var LIMITE_MB = CFG.limiteMB || 15;
   var EXTENSOES = CFG.extensoes || [];
@@ -186,8 +186,15 @@
         a.setAttribute('href', mapped);
       }
       if (!a.hasAttribute('download')) {
-        a.setAttribute('target', '_self');
-        if (a.getAttribute('rel') === 'noopener noreferrer' || a.getAttribute('rel') === 'noopener') {
+        var external = false;
+        try {
+          var absolute = new URL(orig || a.getAttribute('href'), window.location.href);
+          external = /^https?:$/i.test(absolute.protocol) && absolute.origin !== window.location.origin;
+        } catch (e) {}
+        a.setAttribute('target', external ? '_blank' : '_self');
+        if (external) {
+          a.setAttribute('rel', 'noopener noreferrer');
+        } else {
           a.removeAttribute('rel');
         }
       }
@@ -214,7 +221,9 @@
       if (mapped !== orig) {
         a.setAttribute('href', mapped);
       }
-      a.setAttribute('target', '_self');
+      if (a.getAttribute('target') !== '_blank') {
+        a.setAttribute('target', '_self');
+      }
     }, true);
   }
 

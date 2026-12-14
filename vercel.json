@@ -8,6 +8,7 @@
     { "source": "/acessos", "destination": "/acessos.html" },
     { "source": "/avaliacoes", "destination": "/avaliacoes.html" },
     { "source": "/calendario", "destination": "/calendario.html" },
+    { "source": "/lista-materiais", "destination": "/lista-materiais.html" },
     { "source": "/contatos", "destination": "/contatos.html" },
     { "source": "/convivencia", "destination": "/convivencia.html" },
     { "source": "/materiais", "destination": "/materiais.html" },

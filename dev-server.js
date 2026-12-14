@@ -46,6 +46,7 @@ const REWRITES = {
   '/acessos': '/acessos.html',
   '/avaliacoes': '/avaliacoes.html',
   '/calendario': '/calendario.html',
+  '/lista-materiais': '/lista-materiais.html',
   '/contatos': '/contatos.html',
   '/convivencia': '/convivencia.html',
   '/materiais': '/materiais.html',

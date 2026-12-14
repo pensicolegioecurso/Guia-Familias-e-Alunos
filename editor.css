@@ -39,6 +39,7 @@ body.gpe-on.gpe-panel #gpePanel{display:flex!important}
 .gpe-file img{width:42px;height:42px;object-fit:cover;border-radius:6px;background:#eee}
 .gpe-file .t{width:42px;height:42px;border-radius:6px;background:#222;color:#ffcf00;display:grid;place-items:center;font-size:10px;font-weight:700}
 .gpe-file .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpe-file input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
 .gpe-file button{margin-top:0}
 body.gpe-on #gp-root [data-gpe-hover]{outline:2px dashed #e1ad00;outline-offset:2px}
 body.gpe-on #gp-root [data-gpe-sel]{outline:3px solid #1a73e8;outline-offset:2px}
@@ -163,6 +164,21 @@ body.gpe-on .gp-marquee span{animation:none;padding-left:0}
 #gpePanel .gpx-ver{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}
 #gpePanel .gpx-ver button{margin-top:0}
 #gpePanel .gpx-item{display:block;width:100%;text-align:left;margin-top:4px}
+
+#gpePreviewModal{position:fixed;inset:0;z-index:2147483002;background:#202020e8;display:flex;flex-direction:column;padding:20px;color:#222}
+#gpePreviewModal[hidden]{display:none}
+.gpe-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.gpe-preview-head div{display:flex;gap:6px;flex-wrap:wrap}
+.gpe-preview-head button{font:700 12px Arial,sans-serif;border:0;border-radius:7px;padding:8px 10px;background:#eee;cursor:pointer}
+.gpe-preview-head button.on{background:#ffcf00}
+.gpe-preview-head button.gpe-danger{background:#fde2e0;color:#a50e0e}
+.gpe-preview-stage{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:12px}
+#gpePreviewFrame{width:1200px;height:calc(100vh - 120px);max-width:100%;border:0;border-radius:8px;background:#fff;box-shadow:0 8px 30px #0008}
+@media(max-width:600px){
+  #gpePreviewModal{padding:8px}
+  .gpe-preview-head{align-items:flex-start;flex-direction:column}
+  #gpePreviewFrame{height:calc(100vh - 150px)}
+}
 
 #gpeMvBar{
   padding:6px 9px;

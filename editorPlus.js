@@ -272,6 +272,7 @@ var FONTMAP={
   'Tahoma':'Tahoma,sans-serif','Impact':'Impact,sans-serif'
 };
 Object.keys(GF).forEach(function(k){FONTMAP[k]='"'+k+'",'+(SERIF[k]?'serif':'sans-serif');});
+window.GP_FONT_TOOLS={map:FONTMAP,ensure:ensureFont};
 
 function ensureFont(name){
   if(GF[name]===undefined)return;
@@ -808,6 +809,21 @@ function newSection(){
 
 function place(node){
   var s=sel(),col=null,after=null;
+  if(s&&root.contains(s)){
+    var container=s.matches('div,section,article,aside,main,ul,ol,details,form,table,header,footer,nav')?s:null;
+    if(container){
+      container.appendChild(node);
+      changed();
+      node.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if(s.parentNode){
+      s.parentNode.insertBefore(node,s.nextSibling);
+      changed();
+      node.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+  }
   if(s){
     col=s.closest('.gp-col');
     if(col){

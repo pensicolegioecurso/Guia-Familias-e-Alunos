@@ -11,6 +11,7 @@
 <button id="gpeUndo" type="button">Desfazer</button>
 <button id="gpeRedo" type="button">Refazer</button>
 <button id="gpeTogglePanel" type="button">Painel</button>
+<button id="gpePreview" type="button">Visualizar tela</button>
 <button id="gpePublish" type="button" class="gpe-primary">Publicar</button>
 <button id="gpeExit" type="button">Sair</button>
 </div>
@@ -52,6 +53,18 @@
 <button type="button" data-blk="grupo">Grupo recolhível</button>
 </div>
 
+<div id="gpeCarouselSource" hidden>
+<h4>Origem das fotos</h4>
+<div class="gpe-grid">
+<button type="button" id="gpeCarouselPc">Do computador</button>
+<button type="button" id="gpeCarouselLibrary">Arquivos enviados</button>
+</div>
+</div>
+
+<h4>Caixa de opções</h4>
+<button type="button" id="gpeCreateChooser" class="gpe-primary">Criar seletor do zero</button>
+<p class="gpe-help">Cria um seletor com uma opção e uma resposta editável. Depois, use Lista de opções para adicionar ou remover itens.</p>
+
 <h4>Incorporar</h4>
 <textarea id="gpeEmbedIn" placeholder="Cole a URL ou o código de incorporação"></textarea>
 <button type="button" id="gpeEmbedGo">Inserir incorporação</button>
@@ -74,6 +87,8 @@
 <button type="button" id="gpeBefore">Mover antes</button>
 <button type="button" id="gpeAfter">Mover depois</button>
 <button type="button" id="gpeDup">Duplicar</button>
+<button type="button" id="gpeCopy">Copiar elemento</button>
+<button type="button" id="gpePaste">Colar elemento</button>
 <button type="button" id="gpeDel" class="gpe-danger">Excluir</button>
 </div>
 
@@ -83,13 +98,32 @@
 <button type="button" data-cmd="bold">Negrito</button>
 <button type="button" data-cmd="italic">Itálico</button>
 <button type="button" data-cmd="underline">Sublin.</button>
+<button type="button" data-cmd="strikeThrough">Tachado</button>
+<button type="button" data-cmd="insertUnorderedList">Marcadores</button>
+<button type="button" data-cmd="insertOrderedList">Numerada</button>
+<button type="button" data-cmd="formatBlock" data-value="blockquote">Citação</button>
+<button type="button" data-cmd="superscript">Sobrescrito</button>
+<button type="button" data-cmd="subscript">Subscrito</button>
+<button type="button" data-cmd="indent">Aumentar recuo</button>
+<button type="button" data-cmd="outdent">Diminuir recuo</button>
 <button type="button" data-cmd="removeFormat">Limpar</button>
 </div>
+<label for="gpeTextFont">Fonte deste trecho</label>
+<select id="gpeTextFont">
+<option value="">Fonte padrão</option>
+<option value="Arial">Arial</option>
+<option value="Verdana">Verdana</option>
+<option value="Trebuchet MS">Trebuchet MS</option>
+<option value="Georgia">Georgia</option>
+<option value="Times New Roman">Times New Roman</option>
+<option value="Courier New">Courier New</option>
+</select>
 <label for="gpeInlineUrl">Link no trecho selecionado</label>
 <input id="gpeInlineUrl" type="text" placeholder="https://... ou #secao">
 <label for="gpeInlineTarget">Ao clicar</label>
 <select id="gpeInlineTarget">
   <option value="_self" selected>Abrir na mesma guia</option>
+  <option value="_blank">Abrir em nova guia</option>
 </select>
 <div class="gpe-grid">
 <button type="button" id="gpeInlineApply">Aplicar link</button>
@@ -114,6 +148,14 @@
 <input id="gpeImgW" type="number" min="5" max="100">
 </div>
 
+<div id="gpeCarouselBox" hidden>
+<h4>Fotos do carrossel</h4>
+<div class="gpe-grid">
+<button type="button" id="gpeCarouselPrev">Mover foto antes</button>
+<button type="button" id="gpeCarouselNext">Mover foto depois</button>
+</div>
+</div>
+
 <div id="gpeLinkBox" hidden>
 <h4>Link</h4>
 <label for="gpeHref">Endereço (cole o link completo)</label>
@@ -124,6 +166,7 @@
 <label for="gpeTarget">Ao clicar</label>
 <select id="gpeTarget">
   <option value="_self" selected>Abrir na mesma guia</option>
+  <option value="_blank">Abrir em nova guia</option>
 </select>
 </div>
 
@@ -143,6 +186,23 @@
 </div>
 
 <h4>Aparência</h4>
+<label for="gpeStyleScope">Aplicar personalização a</label>
+<select id="gpeStyleScope">
+<option value="all">Todos os tamanhos</option>
+<option value="desktop">Somente desktop</option>
+<option value="tablet">Somente tablet</option>
+<option value="mobile">Somente celular</option>
+</select>
+<label for="gpeFont">Fonte do elemento</label>
+<select id="gpeFont">
+<option value="">Fonte padrão</option>
+<option value="Arial">Arial</option>
+<option value="Verdana">Verdana</option>
+<option value="Trebuchet MS">Trebuchet MS</option>
+<option value="Georgia">Georgia</option>
+<option value="Times New Roman">Times New Roman</option>
+<option value="Courier New">Courier New</option>
+</select>
 <div class="gpe-row3">
 <div><label for="gpeColor">Texto</label><input id="gpeColor" type="color" value="#202020"></div>
 <div><label for="gpeBg">Fundo</label><input id="gpeBg" type="color" value="#ffffff"></div>
@@ -181,6 +241,8 @@
 
 <div data-pane="arq" hidden>
 <button type="button" id="gpeUpAny" class="gpe-primary">Enviar do computador</button>
+<button type="button" id="gpeCarouselUpload">Enviar fotos e criar carrossel</button>
+<button type="button" id="gpeCarouselFromFiles">Criar carrossel com fotos marcadas</button>
 <button type="button" id="gpeRefresh">Atualizar lista</button>
 <p class="gpe-help">Clique em Usar para aplicar o arquivo ao elemento selecionado (imagem ou link) ou para inseri-lo na página.</p>
 <div id="gpeFiles"></div>
@@ -188,3 +250,18 @@
 
 </div>
 </aside>
+
+<div id="gpePreviewModal" hidden>
+<div class="gpe-preview-head">
+<strong>Visualização responsiva</strong>
+<div>
+<button type="button" data-preview="desktop">Desktop</button>
+<button type="button" data-preview="tablet">Tablet</button>
+<button type="button" data-preview="mobile">Celular</button>
+<button type="button" id="gpePreviewClose" class="gpe-danger">Fechar</button>
+</div>
+</div>
+<div class="gpe-preview-stage">
+<iframe id="gpePreviewFrame" title="Prévia da página"></iframe>
+</div>
+</div>
