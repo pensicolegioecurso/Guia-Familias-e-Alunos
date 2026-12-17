@@ -685,7 +685,7 @@ function mostrarArquivo(view, serie) {
       labelUni.textContent = 'Qual é a sua unidade? (opcional)';
       selUni = document.createElement('select');
       selUni.className = 'cal-turma';
-      selUni.innerHTML = '<option value="">Sem unidade / lista geral</option>';
+      selUni.innerHTML = '<option value="">Escolha sua unidade</option>';
       unidades.forEach(function(unidade, i) {
         var opt = document.createElement('option');
         opt.value = String(i);
