@@ -144,7 +144,7 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
 <div class="guide-width">
 <p class="crumb"><a href="index.html" target="_self">Guia Pensi</a> / Famílias e alunos</p>
 <h1>Lista de materiais</h1>
-<p>Escolha o segmento, o ano/série e, quando necessário, a unidade para consultar a lista de materiais.</p>
+<p>Escolha o segmento, a unidade (opcional) e o ano/série para consultar a lista de materiais.</p>
 </div>
 </div>
 
@@ -181,7 +181,7 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
      ============================================================ -->
 <section id="adminCalendario" aria-label="Administração da lista de materiais">
 <h3>Administração · Lista de materiais</h3>
-<p class="adm-help">Só aparece para os e-mails autorizados. Gerencie segmentos, anos/séries e unidades opcionais. Envie a lista (imagem ou PDF) e associe ao ano/série ou unidade.</p>
+<p class="adm-help">Só aparece para os e-mails autorizados. Gerencie segmentos, unidades opcionais e anos/séries. Preencha a unidade para cadastrar o ano/série dentro dela; deixe em branco para uma lista geral.</p>
 
 <!-- Textos da lista -->
 <fieldset>
@@ -249,11 +249,11 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
     <div id="admCalStatusSegmento" class="adm-status"></div>
   </fieldset>
 
-  <!-- Coluna 2: Anos/séries do segmento -->
+  <!-- Coluna 2: Unidades e anos/séries do segmento -->
   <fieldset>
-    <legend>Anos/séries do segmento selecionado</legend>
+    <legend>Unidades e anos/séries do segmento selecionado</legend>
     <label>Unidade (opcional)</label>
-    <input type="text" id="admCalNovaUnidade" placeholder="Deixe em branco para lista geral da série">
+    <input type="text" id="admCalNovaUnidade" placeholder="Deixe em branco para lista geral">
     <label>Adicionar ano/série</label>
     <input type="text" id="admCalNovaSerie" placeholder="Nome do ano/série (ex.: 6º ano)">
     <label>Upload de imagem ou PDF</label>
@@ -664,7 +664,11 @@ function mostrarArquivo(view, serie) {
     small.textContent = aplicarSegmento(txtRef, seg.nome);
     sec.appendChild(small);
 
-    if (!seg.series || seg.series.length === 0) {
+    var temSeriesGerais = seg.series && seg.series.length > 0;
+    var temSeriesPorUnidade = seg.unidades && seg.unidades.some(function(unidade) {
+      return unidade.series && unidade.series.length > 0;
+    });
+    if (!temSeriesGerais && !temSeriesPorUnidade) {
       var vazio = document.createElement('p');
       vazio.className = 'cal-vazio';
       vazio.textContent = 'Nenhum ano/série cadastrado para este segmento ainda.';
@@ -673,14 +677,7 @@ function mostrarArquivo(view, serie) {
       return;
     }
 
-    var unidades = [];
-    seg.series.forEach(function(serie) {
-      (serie.unidades || []).forEach(function(unidade) {
-        if (!unidades.some(function(u) { return u.nome === unidade.nome; })) {
-          unidades.push(unidade);
-        }
-      });
-    });
+    var unidades = seg.unidades || [];
 
     var selUni = null;
     if (unidades.length) {
@@ -717,11 +714,10 @@ function mostrarArquivo(view, serie) {
       selSerie.innerHTML = '<option value="">Escolha seu ano/série</option>';
       view.innerHTML = '';
 
-      seg.series.forEach(function(serie, i) {
-        var item = unidadeNome
-          ? (serie.unidades || []).find(function(u) { return u.nome === unidadeNome; })
-          : serie;
-        if (!item || !item.fileId || item.fileId.indexOf('novo-') === 0) return;
+      var unidadeSelecionada = unidadeNome ? unidades.find(function(u) { return u.nome === unidadeNome; }) : null;
+      var series = unidadeSelecionada ? (unidadeSelecionada.series || []) : (seg.series || []);
+      series.forEach(function(serie, i) {
+        if (!serie.fileId || serie.fileId.indexOf('novo-') === 0) return;
         var opt = document.createElement('option');
         opt.value = String(i);
         opt.textContent = serie.nome;
@@ -733,13 +729,11 @@ function mostrarArquivo(view, serie) {
     selSerie.addEventListener('change', function() {
       view.innerHTML = '';
       if (selSerie.value === '') return;
-      var serie = seg.series[Number(selSerie.value)];
-      if (!serie) return;
       var unidadeNome = selUni && selUni.value !== '' ? unidades[Number(selUni.value)].nome : '';
-      var item = unidadeNome
-        ? (serie.unidades || []).find(function(u) { return u.nome === unidadeNome; })
-        : serie;
-      if (item) mostrarArquivo(view, item);
+      var unidadeSelecionada = unidadeNome ? unidades.find(function(u) { return u.nome === unidadeNome; }) : null;
+      var series = unidadeSelecionada ? (unidadeSelecionada.series || []) : (seg.series || []);
+      var serie = series[Number(selSerie.value)];
+      if (serie) mostrarArquivo(view, serie);
     });
     atualizarSeries();
   }
@@ -774,26 +768,69 @@ function mostrarArquivo(view, serie) {
     lista.innerHTML = '';
 
     var seg = DATA.segmentos.find(function(s) { return s.id === segmentoSelecionadoId; });
-    if (!seg || !seg.series || seg.series.length === 0) {
-      lista.innerHTML = '<p style="font-size:12px; color:#888">Nenhum ano/série cadastrado.</p>';
+    if (!seg || ((!seg.series || seg.series.length === 0) && (!seg.unidades || seg.unidades.length === 0))) {
+      lista.innerHTML = '<p style="font-size:12px; color:#888">Nenhuma unidade ou ano/série cadastrado.</p>';
       return;
     }
 
-    seg.series.forEach(function(serie, index) {
+    (seg.unidades || []).forEach(function(unidade, unidadeIndex) {
       var row = document.createElement('div');
       row.className = 'adm-item';
 
       var nome = document.createElement('span');
       nome.className = 'nome';
-      var marca = '';
-      if (serie.fileId && serie.fileId.indexOf('novo-') !== 0) {
-        marca = serie.tipo === 'pdf' ? ' (PDF)' : ' (imagem)';
-      }
+      nome.textContent = unidade.nome;
+      row.appendChild(nome);
+
+      var del = document.createElement('button');
+      del.textContent = 'Excluir unidade';
+      del.onclick = function() {
+        if (confirm('Excluir esta unidade e seus anos/séries?')) {
+          seg.unidades.splice(unidadeIndex, 1);
+          renderListaSeries();
+          renderPublico();
+        }
+      };
+      row.appendChild(del);
+      lista.appendChild(row);
+
+      (unidade.series || []).forEach(function(serie, serieIndex) {
+        var unidadeRow = document.createElement('div');
+        unidadeRow.className = 'adm-item';
+        unidadeRow.style.paddingLeft = '20px';
+
+        var unidadeNome = document.createElement('span');
+        unidadeNome.className = 'nome';
+        var marca = serie.tipo === 'pdf' ? ' (PDF)' : ' (imagem)';
+        unidadeNome.textContent = serie.nome + marca;
+        unidadeRow.appendChild(unidadeNome);
+
+        var unidadeDel = document.createElement('button');
+        unidadeDel.textContent = 'Excluir ano/série';
+        unidadeDel.onclick = function() {
+          if (confirm('Excluir este ano/série?')) {
+            unidade.series.splice(serieIndex, 1);
+            renderListaSeries();
+            renderPublico();
+          }
+        };
+        unidadeRow.appendChild(unidadeDel);
+        lista.appendChild(unidadeRow);
+      });
+    });
+
+    (seg.series || []).forEach(function(serie, index) {
+      var row = document.createElement('div');
+      row.className = 'adm-item';
+
+      var nome = document.createElement('span');
+      nome.className = 'nome';
+      var marca = serie.tipo === 'pdf' ? ' (PDF)' : ' (imagem)';
       nome.textContent = serie.nome + marca;
       row.appendChild(nome);
 
       var del = document.createElement('button');
-      del.textContent = 'Excluir';
+      del.textContent = 'Excluir ano/série';
       del.onclick = function() {
         if (confirm('Excluir esta série?')) {
           seg.series.splice(index, 1);
@@ -803,29 +840,6 @@ function mostrarArquivo(view, serie) {
       };
       row.appendChild(del);
       lista.appendChild(row);
-
-      (serie.unidades || []).forEach(function(unidade, unidadeIndex) {
-        var unidadeRow = document.createElement('div');
-        unidadeRow.className = 'adm-item';
-        unidadeRow.style.paddingLeft = '20px';
-
-        var unidadeNome = document.createElement('span');
-        unidadeNome.className = 'nome';
-        unidadeNome.textContent = unidade.nome + (unidade.tipo === 'pdf' ? ' (PDF)' : ' (imagem)');
-        unidadeRow.appendChild(unidadeNome);
-
-        var unidadeDel = document.createElement('button');
-        unidadeDel.textContent = 'Excluir unidade';
-        unidadeDel.onclick = function() {
-          if (confirm('Excluir esta unidade?')) {
-            serie.unidades.splice(unidadeIndex, 1);
-            renderListaSeries();
-            renderPublico();
-          }
-        };
-        unidadeRow.appendChild(unidadeDel);
-        lista.appendChild(unidadeRow);
-      });
     });
 
   }
@@ -997,16 +1011,17 @@ function mostrarArquivo(view, serie) {
       promiseImg.then(function(result) {
         var seg = DATA.segmentos.find(function(s) { return s.id === segId; });
         if (!Array.isArray(seg.series)) seg.series = [];
+        if (!Array.isArray(seg.unidades)) seg.unidades = [];
         if (unidadeNome) {
-          var serieExistente = seg.series.find(function(s) { return s.nome === nome; });
-          if (!serieExistente) {
-            serieExistente = { id: gerarId(), nome: nome, unidades: [] };
-            seg.series.push(serieExistente);
+          var unidadeExistente = seg.unidades.find(function(u) { return u.nome === unidadeNome; });
+          if (!unidadeExistente) {
+            unidadeExistente = { id: gerarId(), nome: unidadeNome, series: [] };
+            seg.unidades.push(unidadeExistente);
           }
-          if (!Array.isArray(serieExistente.unidades)) serieExistente.unidades = [];
-          serieExistente.unidades.push({
+          if (!Array.isArray(unidadeExistente.series)) unidadeExistente.series = [];
+          unidadeExistente.series.push({
             id: gerarId(),
-            nome: unidadeNome,
+            nome: nome,
             fileId: result.id || 'novo-' + gerarId(),
             tipo: tipo
           });
@@ -1015,8 +1030,7 @@ function mostrarArquivo(view, serie) {
             id: gerarId(),
             nome: nome,
             fileId: result.id || 'novo-' + gerarId(),
-            tipo: tipo,
-            unidades: []
+            tipo: tipo
           });
         }
 
@@ -1080,8 +1094,32 @@ function mostrarArquivo(view, serie) {
       }
       DATA.segmentos.forEach(function(s) {
         if (!Array.isArray(s.series)) s.series = [];
+        if (!Array.isArray(s.unidades)) s.unidades = [];
+
+        var unidadesAntigas = [];
         s.series.forEach(function(serie) {
-          if (!Array.isArray(serie.unidades)) serie.unidades = [];
+          (serie.unidades || []).forEach(function(unidade) {
+            var unidadeNova = s.unidades.find(function(u) { return u.nome === unidade.nome; });
+            if (!unidadeNova) {
+              unidadeNova = { id: unidade.id || gerarId(), nome: unidade.nome, series: [] };
+              s.unidades.push(unidadeNova);
+            }
+            if (!Array.isArray(unidadeNova.series)) unidadeNova.series = [];
+            unidadeNova.series.push({
+              id: gerarId(),
+              nome: serie.nome,
+              fileId: unidade.fileId,
+              tipo: unidade.tipo || 'imagem'
+            });
+          });
+          if (!serie.fileId) unidadesAntigas.push(serie);
+          delete serie.unidades;
+        });
+        if (unidadesAntigas.length) {
+          s.series = s.series.filter(function(serie) { return serie.fileId; });
+        }
+        s.unidades.forEach(function(unidade) {
+          if (!Array.isArray(unidade.series)) unidade.series = [];
         });
         if (s.fileId && s.series.length === 0) {
           s.series.push({
