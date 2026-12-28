@@ -18,6 +18,50 @@
   var initPromise = null;
   var DRIVE_ADMIN_EMAIL = 'conecta@pensi.com.br';
   var EDITORS_DOC = 'config/editors';
+  var EDITOR_SESSION_KEY = 'gp-editor-session';
+
+  function hasEditorSession() {
+    try {
+      var apiKey = CFG.firebase && CFG.firebase.apiKey;
+      return window.localStorage.getItem(EDITOR_SESSION_KEY) === '1' ||
+        !!(apiKey && window.localStorage.getItem('firebase:authUser:' + apiKey + ':[DEFAULT]'));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setEditorSession(active) {
+    try {
+      if (active) window.localStorage.setItem(EDITOR_SESSION_KEY, '1');
+      else window.localStorage.removeItem(EDITOR_SESSION_KEY);
+    } catch (e) {
+      console.warn('Não foi possível salvar o estado da sessão do editor no navegador:', e);
+    }
+  }
+
+  function montarResultadoGuia(results, pagina) {
+    var d = results.data || {};
+    var dados = null;
+    var html = null;
+    var pageTitle = '';
+    if (results.exists) {
+      if (d.html) html = d.html;
+      pageTitle = String(d.title || '');
+      if (PAGINAS_DADOS.indexOf(pagina) !== -1) {
+        dados = d.dados || (d._tipo === 'dados' ? d : null);
+      }
+    }
+    return {
+      autorizado: userAuthorized,
+      html: html,
+      titulo: pageTitle,
+      naoEncontrada: String(pagina || '').indexOf('custom-') === 0 && !results.exists,
+      dados: dados,
+      paginasSite: results.paginasSite,
+      extensoes: userAuthorized ? EXTENSOES : [],
+      limiteMB: LIMITE_MB
+    };
+  }
 
   function getStaticEditors() {
     return (CFG.editorEmails || []).map(function (email) {
@@ -124,6 +168,7 @@
             if (version !== authStateVersion) return;
             userAuthorized = !!(user && ok);
             verifiedAuthUid = userAuthorized ? user.uid : null;
+            setEditorSession(userAuthorized);
             if (!resolved) {
               resolved = true;
               resolve({ user: authUser, authorized: userAuthorized });
@@ -438,6 +483,7 @@
           authUser = cred.user;
           userAuthorized = ok;
           verifiedAuthUid = ok && cred.user ? cred.user.uid : null;
+          setEditorSession(userAuthorized);
           if (!ok) {
             return auth.signOut().then(function () {
               authUser = null;
@@ -459,6 +505,7 @@
           authUser = cred.user;
           userAuthorized = ok;
           verifiedAuthUid = ok && cred.user ? cred.user.uid : null;
+          setEditorSession(userAuthorized);
           if (!ok) {
             return auth.signOut().then(function () {
               authUser = null;
@@ -479,13 +526,13 @@
         authUser = null;
         userAuthorized = false;
         verifiedAuthUid = null;
+        setEditorSession(false);
       });
     },
 
     carregarGuia: function (pagina) {
-      return initFirebase().then(function () {
-        if (!userAuthorized) {
-          return fetch('/api/public-page?page=' + encodeURIComponent(String(pagina || 'inicio')))
+      if (!userAuthorized) {
+        return fetch('/api/public-page?page=' + encodeURIComponent(String(pagina || 'inicio')))
             .then(function (response) {
               if (!response.ok) throw new Error('Não foi possível carregar o conteúdo público da página.');
               return response.json();
@@ -496,47 +543,22 @@
                 data: result.data || {},
                 paginasSite: CFG.pages || []
               };
-            });
-        }
-        return Promise.all([
-          db.collection('pages').doc(String(pagina || 'inicio')).get().then(function (doc) {
-            return { exists: doc.exists, data: doc.exists ? (doc.data() || {}) : {} };
-          }),
-          loadPageCatalog().catch(function (error) {
-            console.warn('Firestore listar páginas:', error);
-            return CFG.pages || [];
-          })
-        ]).then(function (results) {
-          return {
-            exists: results[0].exists,
-            data: results[0].data,
-            paginasSite: results[1]
-          };
-        });
-      }).then(function (results) {
-        var d = results.data || {};
-        var dados = null;
-        var html = null;
-        var pageTitle = '';
-        if (results.exists) {
-          if (d.html) {
-            html = d.html;
-          }
-          pageTitle = String(d.title || '');
-          if (PAGINAS_DADOS.indexOf(pagina) !== -1) {
-            dados = d.dados || (d._tipo === 'dados' ? d : null);
-          }
-        }
-        return {
-          autorizado: userAuthorized,
-          html: html,
-          titulo: pageTitle,
-          naoEncontrada: String(pagina || '').indexOf('custom-') === 0 && !results.exists,
-          dados: dados,
-          paginasSite: results.paginasSite,
-          extensoes: userAuthorized ? EXTENSOES : [],
-          limiteMB: LIMITE_MB
-        };
+            }).then(function (results) { return montarResultadoGuia(results, pagina); });
+      }
+      return Promise.all([
+        db.collection('pages').doc(String(pagina || 'inicio')).get().then(function (doc) {
+          return { exists: doc.exists, data: doc.exists ? (doc.data() || {}) : {} };
+        }),
+        loadPageCatalog().catch(function (error) {
+          console.warn('Firestore listar páginas:', error);
+          return CFG.pages || [];
+        })
+      ]).then(function (results) {
+        return montarResultadoGuia({
+          exists: results[0].exists,
+          data: results[0].data,
+          paginasSite: results[1]
+        }, pagina);
       });
     },
 
@@ -918,7 +940,12 @@
       root.appendChild(main);
     }
 
-    initFirebase().then(function (authState) {
+    var needsFirebase = page === 'login' || params.get('editar') === '1' || hasEditorSession();
+    var authReady = needsFirebase
+      ? initFirebase()
+      : Promise.resolve({ user: null, authorized: false });
+
+    authReady.then(function (authState) {
       if (page === 'login') {
         isReady = true;
         readyCallbacks.forEach(function (fn) {
