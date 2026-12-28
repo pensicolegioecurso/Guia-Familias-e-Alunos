@@ -37,6 +37,8 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
 #calendario-container section label{display:block;font-weight:700;font-size:15px;margin-top:6px}
 #calendario-container select.cal-turma{display:block;width:100%;margin-top:8px;padding:13px 15px;border:2px solid #222;border-radius:9px;background:#fff;font:700 16px Arial,sans-serif;color:#202020}
 .cal-vazio{font-size:14px;color:#888;margin:10px 0 0}
+.cal-aviso{margin:14px 0;padding:14px 16px;border:1px solid #f0c84b;border-left:5px solid #FABD00;border-radius:8px;background:#fff8df;color:#332800}
+.cal-aviso strong{display:block;margin-bottom:4px}
 
 /* --- ESTILOS DO VISUALIZADOR DE PDF CUSTOMIZADO --- */
 .cal-viewer {
@@ -254,6 +256,20 @@ details .guide-link{display:inline-block;margin-top:14px;text-decoration:underli
     <legend>Unidades e anos/séries do segmento selecionado</legend>
     <label>Unidade</label>
     <input type="text" id="admCalNovaUnidade" placeholder="Escolha sua unidade">
+    <fieldset>
+      <legend>Aviso do segmento ou da unidade</legend>
+      <label for="admCalAvisoAlvo">Onde mostrar o aviso?</label>
+      <select id="admCalAvisoAlvo">
+        <option value="segmento">Todo o segmento</option>
+        <option value="nova">Nova unidade</option>
+      </select>
+      <label for="admCalAvisoNovaUnidade" id="admCalAvisoNovaUnidadeLabel" hidden>Nome da nova unidade</label>
+      <input type="text" id="admCalAvisoNovaUnidade" placeholder="Nome da nova unidade" hidden>
+      <label for="admCalAvisoTexto">Aviso</label>
+      <textarea id="admCalAvisoTexto" rows="3" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font:13px Arial,sans-serif;resize:vertical"></textarea>
+      <button type="button" id="admCalSalvarAviso" class="adm-primary">Salvar aviso</button>
+      <div id="admCalStatusAviso" class="adm-status" role="status"></div>
+    </fieldset>
     <label>Adicionar ano/série</label>
     <input type="text" id="admCalNovaSerie" placeholder="Nome do ano/série (ex.: 6º ano)">
     <label>Upload de imagem ou PDF</label>
@@ -664,11 +680,31 @@ function mostrarArquivo(view, serie) {
     small.textContent = aplicarSegmento(txtRef, seg.nome);
     sec.appendChild(small);
 
+    function adicionarAviso(alvo, texto) {
+      if (!texto || !String(texto).trim()) return null;
+      var aviso = document.createElement('div');
+      aviso.className = 'cal-aviso';
+      aviso.setAttribute('role', 'note');
+      var tituloAviso = document.createElement('strong');
+      tituloAviso.textContent = 'Aviso';
+      var conteudoAviso = document.createElement('span');
+      conteudoAviso.textContent = texto;
+      aviso.appendChild(tituloAviso);
+      aviso.appendChild(conteudoAviso);
+      alvo.appendChild(aviso);
+      return aviso;
+    }
+
+    adicionarAviso(sec, seg.aviso);
+
     var temSeriesGerais = seg.series && seg.series.length > 0;
     var temSeriesPorUnidade = seg.unidades && seg.unidades.some(function(unidade) {
       return unidade.series && unidade.series.length > 0;
     });
-    if (!temSeriesGerais && !temSeriesPorUnidade) {
+    var temAvisoUnidade = seg.unidades && seg.unidades.some(function(unidade) {
+      return unidade.aviso && String(unidade.aviso).trim();
+    });
+    if (!temSeriesGerais && !temSeriesPorUnidade && !temAvisoUnidade) {
       var vazio = document.createElement('p');
       vazio.className = 'cal-vazio';
       vazio.textContent = 'Nenhum ano/série cadastrado para este segmento ainda.';
@@ -696,25 +732,34 @@ function mostrarArquivo(view, serie) {
       sec.appendChild(labelUni);
     }
 
-    var labelSerie = document.createElement('label');
-    labelSerie.textContent = 'Qual é o seu ano/série?';
-    var selSerie = document.createElement('select');
-    selSerie.className = 'cal-turma';
-    selSerie.innerHTML = '<option value="">Escolha seu ano/série</option>';
-    labelSerie.appendChild(selSerie);
-    sec.appendChild(labelSerie);
+    var avisoUnidade = document.createElement('div');
+    if (selUni) sec.appendChild(avisoUnidade);
 
     var view = document.createElement('div');
     view.className = 'calendar-view';
     sec.appendChild(view);
 
+    var selSerie = null;
+    if (temSeriesGerais || temSeriesPorUnidade) {
+      var labelSerie = document.createElement('label');
+      labelSerie.textContent = 'Qual é o seu ano/série?';
+      selSerie = document.createElement('select');
+      selSerie.className = 'cal-turma';
+      selSerie.innerHTML = '<option value="">Escolha seu ano/série</option>';
+      labelSerie.appendChild(selSerie);
+      sec.insertBefore(labelSerie, view);
+    }
+
     container.appendChild(sec);
     function atualizarSeries() {
       var unidadeNome = selUni && selUni.value !== '' ? unidades[Number(selUni.value)].nome : '';
-      selSerie.innerHTML = '<option value="">Escolha seu ano/série</option>';
-      view.innerHTML = '';
-
       var unidadeSelecionada = unidadeNome ? unidades.find(function(u) { return u.nome === unidadeNome; }) : null;
+      view.innerHTML = '';
+      avisoUnidade.innerHTML = '';
+      if (unidadeSelecionada) adicionarAviso(avisoUnidade, unidadeSelecionada.aviso);
+      if (!selSerie) return;
+      selSerie.innerHTML = '<option value="">Escolha seu ano/série</option>';
+
       var series = unidadeSelecionada ? (unidadeSelecionada.series || []) : (seg.series || []);
       series.forEach(function(serie, i) {
         if (!serie.fileId || serie.fileId.indexOf('novo-') === 0) return;
@@ -726,11 +771,12 @@ function mostrarArquivo(view, serie) {
     }
 
     if (selUni) selUni.addEventListener('change', atualizarSeries);
-    selSerie.addEventListener('change', function() {
+    if (selSerie) selSerie.addEventListener('change', function() {
       view.innerHTML = '';
-      if (selSerie.value === '') return;
       var unidadeNome = selUni && selUni.value !== '' ? unidades[Number(selUni.value)].nome : '';
       var unidadeSelecionada = unidadeNome ? unidades.find(function(u) { return u.nome === unidadeNome; }) : null;
+      if (unidadeSelecionada) adicionarAviso(avisoUnidade, unidadeSelecionada.aviso);
+      if (selSerie.value === '') return;
       var series = unidadeSelecionada ? (unidadeSelecionada.series || []) : (seg.series || []);
       var serie = series[Number(selSerie.value)];
       if (serie) mostrarArquivo(view, serie);
@@ -763,6 +809,41 @@ function mostrarArquivo(view, serie) {
     carregarCamposSegmento();
   }
 
+  function renderAvisoAdmin() {
+    var sel = $('admCalAvisoAlvo');
+    var seg = DATA.segmentos.find(function(s) { return s.id === $('admCalSegmento').value; });
+    if (!seg) {
+      sel.innerHTML = '<option value="segmento">Todo o segmento</option><option value="nova">Nova unidade</option>';
+      $('admCalAvisoNovaUnidade').hidden = true;
+      $('admCalAvisoNovaUnidadeLabel').hidden = true;
+      $('admCalAvisoTexto').value = '';
+      return;
+    }
+
+    var atual = sel.value;
+    sel.innerHTML = '';
+    var optSeg = document.createElement('option');
+    optSeg.value = 'segmento';
+    optSeg.textContent = 'Todo o segmento';
+    sel.appendChild(optSeg);
+    (seg.unidades || []).forEach(function(unidade) {
+      var opt = document.createElement('option');
+      opt.value = 'unidade:' + unidade.id;
+      opt.textContent = 'Unidade: ' + unidade.nome;
+      sel.appendChild(opt);
+    });
+    var optNova = document.createElement('option');
+    optNova.value = 'nova';
+    optNova.textContent = 'Nova unidade';
+    sel.appendChild(optNova);
+    sel.value = Array.prototype.some.call(sel.options, function(o) { return o.value === atual; }) ? atual : 'segmento';
+    $('admCalAvisoNovaUnidade').hidden = sel.value !== 'nova';
+    $('admCalAvisoNovaUnidadeLabel').hidden = sel.value !== 'nova';
+    var unidadeAtual = (seg.unidades || []).find(function(u) { return 'unidade:' + u.id === sel.value; });
+    $('admCalAvisoTexto').value = unidadeAtual ? (unidadeAtual.aviso || '') : (sel.value === 'segmento' ? (seg.aviso || '') : '');
+    setStatus($('admCalStatusAviso'), '', '');
+  }
+
   function renderListaSeries() {
     var lista = $('admCalListaSegmentos');
     lista.innerHTML = '';
@@ -788,6 +869,7 @@ function mostrarArquivo(view, serie) {
         if (confirm('Excluir esta unidade e seus anos/séries?')) {
           seg.unidades.splice(unidadeIndex, 1);
           renderListaSeries();
+          renderAvisoAdmin();
           renderPublico();
         }
       };
@@ -955,11 +1037,63 @@ function mostrarArquivo(view, serie) {
       if (!id || !confirm('Remover este segmento e todas as suas séries?')) return;
       DATA.segmentos = DATA.segmentos.filter(function(s) { return s.id !== id; });
       renderAdminSelects();
+      renderAvisoAdmin();
       renderPublico();
     };
 
     $('admCalSegmento').onchange = function() {
       carregarCamposSegmento();
+      renderAvisoAdmin();
+    };
+    $('admCalAvisoAlvo').onchange = function() {
+      renderAvisoAdmin();
+    };
+    renderAvisoAdmin();
+    $('admCalSalvarAviso').onclick = function() {
+      var seg = DATA.segmentos.find(function(s) { return s.id === $('admCalSegmento').value; });
+      if (!seg) {
+        setStatus($('admCalStatusAviso'), 'Selecione um segmento primeiro.', 'err');
+        return;
+      }
+      var alvo = $('admCalAvisoAlvo').value;
+      var aviso = $('admCalAvisoTexto').value.trim();
+      var unidade = null;
+      if (alvo.indexOf('unidade:') === 0) {
+        unidade = (seg.unidades || []).find(function(u) { return 'unidade:' + u.id === alvo; });
+        if (!unidade) {
+          setStatus($('admCalStatusAviso'), 'A unidade selecionada não foi encontrada.', 'err');
+          return;
+        }
+      } else if (alvo === 'nova') {
+        var nomeUnidade = $('admCalAvisoNovaUnidade').value.trim();
+        if (!nomeUnidade) {
+          setStatus($('admCalStatusAviso'), 'Informe o nome da unidade.', 'err');
+          return;
+        }
+        if (!aviso) {
+          setStatus($('admCalStatusAviso'), 'Preencha o aviso para cadastrar a unidade.', 'err');
+          return;
+        }
+        if (!Array.isArray(seg.unidades)) seg.unidades = [];
+        unidade = seg.unidades.find(function(u) { return String(u.nome || '').toLowerCase() === nomeUnidade.toLowerCase(); });
+        if (!unidade) {
+          unidade = { id: gerarId(), nome: nomeUnidade, series: [] };
+          seg.unidades.push(unidade);
+        }
+      }
+      if (alvo === 'segmento') {
+        seg.aviso = aviso;
+      } else {
+        unidade.aviso = aviso;
+      }
+      renderAdminSelects();
+      renderAvisoAdmin();
+      if (alvo === 'nova') {
+        $('admCalAvisoAlvo').value = 'unidade:' + unidade.id;
+        renderAvisoAdmin();
+      }
+      renderPublico();
+      setStatus($('admCalStatusAviso'), aviso ? 'Aviso aplicado na prévia. Clique em "Publicar" para salvar no site.' : 'Aviso removido da prévia. Clique em "Publicar" para salvar no site.', 'ok');
     };
 
     $('admCalListaFile').onchange = function() {
@@ -1042,6 +1176,8 @@ function mostrarArquivo(view, serie) {
         arquivosPendentes.listaFile = null;
 
         renderListaSeries();
+        renderAdminSelects();
+        renderAvisoAdmin();
         renderPublico();
         btn.disabled = false;
         btn.textContent = 'Adicionar lista';
@@ -1095,6 +1231,9 @@ function mostrarArquivo(view, serie) {
       DATA.segmentos.forEach(function(s) {
         if (!Array.isArray(s.series)) s.series = [];
         if (!Array.isArray(s.unidades)) s.unidades = [];
+        s.unidades.forEach(function(unidade) {
+          if (!unidade.id) unidade.id = gerarId();
+        });
 
         var unidadesAntigas = [];
         s.series.forEach(function(serie) {

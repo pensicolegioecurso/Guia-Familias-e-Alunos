@@ -18,7 +18,7 @@
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/drive",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" }
       ]

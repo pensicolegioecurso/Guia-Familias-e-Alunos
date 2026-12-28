@@ -23,6 +23,7 @@ if (fs.existsSync(path.join(__dirname, '.env'))) {
 }
 
 const driveHandler = require('./api/drive');
+const publicPageHandler = require('./api/public-page');
 
 const DEFAULT_PORT = 3000;
 let port = Number(process.env.PORT || DEFAULT_PORT);
@@ -82,6 +83,11 @@ const server = http.createServer(async (req, res) => {
     delete require.cache[require.resolve('./api/drive')];
     const freshDriveHandler = require('./api/drive');
     return freshDriveHandler(req, wrapRes(res));
+  }
+
+  if (pathname === '/api/public-page') {
+    req.query = Object.fromEntries(url.searchParams.entries());
+    return publicPageHandler(req, wrapRes(res));
   }
 
   if (BLOCKED.test(pathname)) {

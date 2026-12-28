@@ -6,6 +6,15 @@
 <title>Fale com a escola | Guia Pensi</title>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="estiloGuia.css">
+<style>
+.contact label{display:block;font-weight:700;margin:18px 0 6px}
+.contact select{width:100%;padding:12px;border:2px solid #222;border-radius:8px;background:#fff;font:inherit}
+.unit-info{margin-top:20px;padding:20px;background:#fff;border-radius:10px}
+.unit-info h3{margin-top:0}
+.unit-info ul{padding-left:22px}
+.unit-info li{margin:8px 0}
+.unit-info p{margin:12px 0}
+</style>
 </head>
 <body id="topo" data-gp-page="contatos">
 <div id="gp-root">
@@ -20,9 +29,21 @@
 <p class="intro">Para assuntos da rotina escolar, procure a equipe da sua unidade pelos canais oficiais já informados na matrícula.</p>
 
 <div class="contact">
-<h2>Central de atendimento</h2>
-<p>Você pode entrar em contato com a equipe de atendimento através do site oficial do Pensi.</p>
-<a class="btn" href="https://pensi.com.br/" target="_blank">Acesse o contato de cada unidade</a>
+<h2>Encontre sua unidade</h2>
+<p>Selecione uma unidade para consultar o endereço e os telefones publicados no site oficial do Pensi.</p>
+<label for="contatoUnidade">Unidade</label>
+<select id="contatoUnidade">
+  <option value="">Selecione uma unidade</option>
+</select>
+<div id="contatoUnidadeInfo" class="unit-info" aria-live="polite" hidden>
+  <h3 id="contatoUnidadeNome"></h3>
+  <p><strong>Endereço:</strong> <span id="contatoUnidadeEndereco"></span></p>
+  <strong>Telefones:</strong>
+  <ul id="contatoUnidadeTelefones"></ul>
+  <p>E-mail direto por unidade não consta no diretório oficial. Use o contato geral: <a href="mailto:faleconosco@pensi.com.br">faleconosco@pensi.com.br</a>.</p>
+  <a id="contatoUnidadeFonte" href="" target="_blank" rel="noopener">Ver página da unidade no site do Pensi ↗</a>
+</div>
+<p><strong>Contato geral do Pensi:</strong> <a href="mailto:faleconosco@pensi.com.br">faleconosco@pensi.com.br</a> · <a href="tel:+552134430016">(21) 3443-0016</a></p>
 </div>
 
 <h2>O que você precisa resolver?</h2>
@@ -42,9 +63,7 @@
 <p>Peça encaminhamento ao setor responsável na unidade. O guia não recebe documentos nem pagamentos.</p>
 </details>
 
-<div class="pending">O diretório por unidade será preenchido com os contatos oficiais aprovados pelo Pensi. Esta versão não contém números de WhatsApp não verificados.</div>
-
-<p class="source">Fonte: <a href="https://pensi.com.br/" target="_self">pensi.com.br</a>, consultado em 09/10/2026.</p>
+<p class="source">Fontes: <a href="https://pensi.com.br/unidades/" target="_blank" rel="noopener">diretório oficial de unidades do Pensi</a> e <a href="https://pensi.com.br/contato/fale-conosco/" target="_blank" rel="noopener">contato geral</a>. Consultados em 28/12/2026. Os dados podem mudar; confirme na página oficial.</p>
 
 <a class="back" href="index.html" target="_self">Voltar ao guia</a>
 
@@ -54,6 +73,89 @@
 <div data-gp-include="rodape"></div>
 
 </div>
+<script>
+(function(){
+  'use strict';
+  var unidades=[
+    {nome:'Pensi + Flamengo',endereco:'R. Senador Vergueiro, 62 - Flamengo, Rio de Janeiro - RJ',slug:'pensi-flamengo',telefones:[
+      {texto:'(21) 3952-5438',numero:'2139525438'},{texto:'(21) 99501-8107',numero:'21995018107'}]},
+    {nome:'Pensi Cabo Frio',endereco:'Rua Raul Veiga, 535 - Centro, Cabo Frio - RJ',slug:'pensi-cabo-frio',telefones:[
+      {texto:'(22) 99616-8188',numero:'22996168188'},{texto:'(22) 99739-4101',numero:'22997394101'},
+      {texto:'(22) 99807-6296 - Coordenação Infantil e Fundamental',numero:'22998076296'},
+      {texto:'(22) 9960-93882 - Coordenação Infantil e Fundamental',numero:'22996093882'},
+      {texto:'(22) 99816-1700 - Coordenação Ensino Médio',numero:'22998161700'},
+      {texto:'(22) 99726-7668 - Coordenação Ensino Médio',numero:'22997267668'},
+      {texto:'(22) 2042-0006',numero:'2220420006'},{texto:'(22) 2042-0007',numero:'2220420007'},{texto:'(22) 2042-0008',numero:'2220420008'}]},
+    {nome:'Pensi Campos dos Goytacazes',endereco:'Rua Gil de Góis, 334 - Centro, Campos dos Goytacazes - RJ',slug:'pensi-campos',telefones:[
+      {texto:'(22) 99768-9508',numero:'22997689508'},{texto:'(22) 2723-5988',numero:'2227235988'}]},
+    {nome:'Pensi Copacabana',endereco:'Rua Leopoldo Miguez, 70 - Copacabana, Rio de Janeiro - RJ',slug:'pensi-copacabana',telefones:[
+      {texto:'(21) 2540-7283',numero:'2125407283'},{texto:'(21) 2549-8618',numero:'2125498618'},{texto:'(21) 96750-2320',numero:'21967502320'}]},
+    {nome:'Pensi Equipe - Juiz de Fora',endereco:'Rua São Mateus, 331 - São Mateus, Juiz de Fora - MG',slug:'juiz-de-fora',telefones:[
+      {texto:'(32) 3232-8686',numero:'3232328686'},{texto:'(32) 98525-5709',numero:'32985255709'}]},
+    {nome:'Pensi Freguesia',endereco:'Rua Xingu, 125 - Freguesia, Rio de Janeiro - RJ',slug:'pensi-freguesia',telefones:[
+      {texto:'(21) 2424-4858',numero:'2124244858'},{texto:'(21) 2424-5721',numero:'2124245721'},{texto:'(21) 97191-2336',numero:'21971912336'}]},
+    {nome:'Pensi Icaraí I',endereco:'Rua General Pereira da Silva, 326 - Icaraí, Niterói - RJ',slug:'pensi-icarai-1',telefones:[
+      {texto:'(21) 2717-7106',numero:'2127177106'},{texto:'(21) 95101-2847 (WhatsApp)',numero:'21951012847'},
+      {texto:'(21) 97118-8849',numero:'21971188849'},{texto:'(21) 99673-5315',numero:'21996735315'}]},
+    {nome:'Pensi Icaraí II',endereco:'Rua Oswaldo Cruz, 32 - Icaraí, Niterói - RJ',slug:'pensi-icarai-2',telefones:[
+      {texto:'(21) 3617-6436',numero:'2136176436'},{texto:'(21) 3619-7536',numero:'2136197536'}]},
+    {nome:'Pensi Icaraí III (Lobo Torres)',endereco:'Rua Professor Miguel Couto, 410 - Icaraí, Niterói - RJ',slug:'pensi-icarai-3',telefones:[
+      {texto:'(21) 2711-1038',numero:'2127111038'},{texto:'(21) 2611-7032',numero:'2126117032'}]},
+    {nome:'Pensi Ilha do Governador',endereco:'Estrada do Galeão, 1950 - Ilha do Governador, Rio de Janeiro - RJ',slug:'pensi-ilha-do-governador',telefones:[
+      {texto:'(21) 3353-8699',numero:'2133538699'},{texto:'(21) 99929-1661',numero:'21999291661'}]},
+    {nome:'Pensi Itaipu',endereco:'Rua Jornalista Newton Braga Mello, s/n, Qd. 01, Lts. 03, 04 e 05 - Itaipu, Niterói - RJ',slug:'pensi-itaipu',telefones:[
+      {texto:'(21) 2609-1387',numero:'2126091387'},{texto:'(21) 99850-5067',numero:'21998505067'},{texto:'(21) 99936-9939',numero:'21999369939'}]},
+    {nome:'Pensi Méier',endereco:'Rua Doutor Pache de Faria, 68 - Méier, Rio de Janeiro - RJ',slug:'pensi-meier',telefones:[
+      {texto:'(21) 3256-1151',numero:'2132561151'},{texto:'(21) 3256-1150',numero:'2132561150'},{texto:'(21) 3276-2321',numero:'2132762321'}]},
+    {nome:'Pensi Petrópolis',endereco:'Av. Koeler, 130 - Centro, Petrópolis - RJ',slug:'pensi-petropolis',telefones:[
+      {texto:'(24) 2103-6315',numero:'2421036315'},{texto:'(24) 2231-6218',numero:'2422316218'}]},
+    {nome:'Pensi Recreio I',endereco:'Av. das Américas, 15.403 - Recreio, Rio de Janeiro - RJ',slug:'pensi-recreio-1',telefones:[
+      {texto:'(21) 2432-9651',numero:'2124329651'},{texto:'(21) 99972-9312',numero:'21999729312'}]},
+    {nome:'Pensi Recreio II',endereco:'Rua Alberto Cavalcanti, 555 - Recreio, Rio de Janeiro - RJ',slug:'pensi-recreio-2',telefones:[
+      {texto:'(21) 3592-0144',numero:'2135920144'}]},
+    {nome:'Pensi Rio das Ostras',endereco:'Rua Denise Vidal, lotes 10 a 15, s/n - Village Sol e Mar, Rio das Ostras - RJ',slug:'pensi-rio-das-ostras',telefones:[
+      {texto:'(22) 2221-8021 - Telefone fixo',numero:'2222218021'},{texto:'(22) 2221-8022 - Telefone fixo',numero:'2222218022'},
+      {texto:'(21) 99582-7646 - Celular',numero:'21995827646'},{texto:'(22) 99907-4009 - Celular',numero:'22999074009'}]},
+    {nome:'Pensi Teresópolis',endereco:'Rua Jorge Lóssio, 207 - Alto, Teresópolis - RJ',slug:'pensi-teresopolis',telefones:[
+      {texto:'(21) 2043-0000',numero:'2120430000'},{texto:'(21) 99528-0168',numero:'21995280168'}]},
+    {nome:'Pensi Tijuca I',endereco:'Rua Ibituruna, 27 - Maracanã, Rio de Janeiro - RJ',slug:'pensi-tijuca-1',telefones:[
+      {texto:'(21) 3174-6949',numero:'2131746949'}]},
+    {nome:'Pensi Tijuca II',endereco:'Rua Barão de Mesquita, 164 - Tijuca, Rio de Janeiro - RJ',slug:'pensi-tijuca-2',telefones:[
+      {texto:'(21) 3173-0429',numero:'2131730429'},{texto:'(21) 99126-4102',numero:'21991264102'},{texto:'(21) 96717-5864',numero:'21967175864'}]},
+    {nome:'Pensi Vila da Penha',endereco:'Estrada Padre Roser, 74 - Vila da Penha, Rio de Janeiro - RJ',slug:'pensi-vila-da-penha',telefones:[
+      {texto:'(21) 3391-1971',numero:'2133911971'}]},
+    {nome:'Pensi Vila Isabel',endereco:'Rua Sousa Franco, 179 - Vila Isabel, Rio de Janeiro - RJ',slug:'pensi-vila-isabel',telefones:[
+      {texto:'(21) 2576-5126',numero:'2125765126'},{texto:'(21) 99834-8723',numero:'21998348723'}]}
+  ];
+  var select=document.getElementById('contatoUnidade');
+  var info=document.getElementById('contatoUnidadeInfo');
+  var lista=document.getElementById('contatoUnidadeTelefones');
+  unidades.forEach(function(unidade,index){
+    var option=document.createElement('option');
+    option.value=String(index);
+    option.textContent=unidade.nome;
+    select.appendChild(option);
+  });
+  select.addEventListener('change',function(){
+    var unidade=select.value===''?null:unidades[Number(select.value)];
+    lista.textContent='';
+    if(!unidade){info.hidden=true;return;}
+    document.getElementById('contatoUnidadeNome').textContent=unidade.nome;
+    document.getElementById('contatoUnidadeEndereco').textContent=unidade.endereco;
+    unidade.telefones.forEach(function(telefone){
+      var item=document.createElement('li');
+      var link=document.createElement('a');
+      link.href='tel:+55'+telefone.numero;
+      link.textContent=telefone.texto;
+      item.appendChild(link);
+      lista.appendChild(item);
+    });
+    var fonte=document.getElementById('contatoUnidadeFonte');
+    fonte.href='https://pensi.com.br/unidade/'+unidade.slug+'/';
+    info.hidden=false;
+  });
+})();
+</script>
 <script src="gp-firebase-config.js"></script>
 <script src="gp-app.js"></script>
 </body>

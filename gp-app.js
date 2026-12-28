@@ -484,20 +484,41 @@
 
     carregarGuia: function (pagina) {
       return initFirebase().then(function () {
+        if (!userAuthorized) {
+          return fetch('/api/public-page?page=' + encodeURIComponent(String(pagina || 'inicio')))
+            .then(function (response) {
+              if (!response.ok) throw new Error('Não foi possível carregar o conteúdo público da página.');
+              return response.json();
+            })
+            .then(function (result) {
+              return {
+                exists: !!result.exists,
+                data: result.data || {},
+                paginasSite: CFG.pages || []
+              };
+            });
+        }
         return Promise.all([
-          db.collection('pages').doc(String(pagina || 'inicio')).get(),
+          db.collection('pages').doc(String(pagina || 'inicio')).get().then(function (doc) {
+            return { exists: doc.exists, data: doc.exists ? (doc.data() || {}) : {} };
+          }),
           loadPageCatalog().catch(function (error) {
             console.warn('Firestore listar páginas:', error);
             return CFG.pages || [];
           })
-        ]);
+        ]).then(function (results) {
+          return {
+            exists: results[0].exists,
+            data: results[0].data,
+            paginasSite: results[1]
+          };
+        });
       }).then(function (results) {
-        var doc = results[0];
+        var d = results.data || {};
         var dados = null;
         var html = null;
         var pageTitle = '';
-        if (doc.exists) {
-          var d = doc.data() || {};
+        if (results.exists) {
           if (d.html) {
             html = d.html;
           }
@@ -510,9 +531,9 @@
           autorizado: userAuthorized,
           html: html,
           titulo: pageTitle,
-          naoEncontrada: String(pagina || '').indexOf('custom-') === 0 && !doc.exists,
+          naoEncontrada: String(pagina || '').indexOf('custom-') === 0 && !results.exists,
           dados: dados,
-          paginasSite: results[1],
+          paginasSite: results.paginasSite,
           extensoes: userAuthorized ? EXTENSOES : [],
           limiteMB: LIMITE_MB
         };
