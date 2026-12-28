@@ -7,7 +7,7 @@ button,input{font:inherit}
 .wrap{max-width:1180px;margin:auto;padding-left:30px;padding-right:30px}
 .notice{background:#222;color:#eee;font-size:12px;padding:9px 20px;text-align:center}
 .notice a{text-decoration:underline;margin-left:14px}
-header{background:#ffcf00;border-bottom:1px solid #20202022}
+header{background:#FABD00;border-bottom:1px solid #20202022}
 nav{min-height:90px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:20px;font-weight:700}
 .brand img{background:#222;border-radius:6px;padding:7px;width:66px;height:58px;object-fit:contain}
@@ -15,7 +15,7 @@ nav{min-height:90px;display:flex;align-items:center;justify-content:space-betwee
 .links{display:flex;align-items:center;gap:27px;font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:14px 22px;border-radius:7px;background:#222;color:white;border:1px solid #222;font-weight:700;cursor:pointer}
 .btn.light{background:white;color:#222}
-.hero{background:#ffcf00;overflow:hidden}
+.hero{background:#FABD00;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:65px;padding-top:55px;padding-bottom:65px}
 .eyebrow{text-transform:uppercase;font-size:12px;letter-spacing:2px;font-weight:700}
 h1{font-size:clamp(40px,5vw,65px);line-height:1.06;letter-spacing:-2.8px;margin:20px 0 23px}
@@ -48,10 +48,10 @@ h3{line-height:1.3}
 .card p{font-size:14px;color:#626262;margin:0}
 .card .arrow{align-self:flex-end;margin-top:auto;font-size:23px}
 .welcome{background:#252525;color:white;border-radius:18px;padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:70px}
-.welcome h2{font-size:38px;color:#ffcf00}
+.welcome h2{font-size:38px;color:#FABD00}
 .checklist{display:grid;gap:13px}
 .checklist label{display:flex;gap:12px;align-items:center;border-bottom:1px solid #ffffff25;padding:10px 0}
-.checklist input{width:21px;height:21px;accent-color:#ffcf00}
+.checklist input{width:21px;height:21px;accent-color:#FABD00}
 .checklist small{color:#c4c4c4}
 .split{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px}
 details{border-bottom:1px solid #d4d4d4;padding:20px 0}
@@ -64,10 +64,10 @@ footer{background:#eeeae1;padding:33px 0;font-size:13px}
 [hidden]{display:none!important}
 .empty{padding:25px;background:#fff0a3;border-radius:8px}
 .back{display:inline-block;margin-top:25px;text-decoration:underline}
-.progress{font-size:12px;color:#ffcf00}
+.progress{font-size:12px;color:#FABD00}
 
 /* ===== Páginas de orientação ===== */
-.guide-head{background:#ffcf00;padding:46px 0 40px;border-bottom:1px solid #20202022}
+.guide-head{background:#FABD00;padding:46px 0 40px;border-bottom:1px solid #20202022}
 .guide-width{max-width:90%;margin:auto;padding-left:28px;padding-right:28px}
 .guide-head p{font-size:18px;max-width:560px;margin:0}
 .guide-head .crumb{font-size:13px;max-width:none}
@@ -85,7 +85,7 @@ footer{background:#eeeae1;padding:33px 0;font-size:13px}
 .answer p,.answer li{color:#444}
 .steps{counter-reset:s;list-style:none;padding:0;margin:20px 0}
 .steps li{counter-increment:s;position:relative;padding:4px 0 18px 54px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:10px;background:#ffcf00;color:#222;display:grid;place-items:center;font-weight:700}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:10px;background:#FABD00;color:#222;display:grid;place-items:center;font-weight:700}
 .guide-link{display:inline-block;margin:6px 18px 6px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .guide-source{font-size:12px;color:#666;margin-top:40px;margin-left: 80px;}
 #count{display:block;margin-bottom:14px}
@@ -133,7 +133,7 @@ td,th{padding:14px;text-align:left;border-bottom:1px solid #ddd;vertical-align:t
 th{background:#f0ede5}
 .source{font-size:12px;color:#666}
 .source a{text-decoration:underline}
-.contact{background:#ffcf00;padding:35px;border-radius:12px}
+.contact{background:#FABD00;padding:35px;border-radius:12px}
 .contact h2{margin-top:0}
 
 /* ===== Blocos criados pelo editor ===== */
@@ -158,7 +158,7 @@ th{background:#f0ede5}
 .gp-carousel img{flex:0 0 min(86%,640px);width:min(86%,640px);max-height:480px;object-fit:cover;border-radius:12px;scroll-snap-align:center}
 .gp-file{display:flex;align-items:center;gap:14px;padding:16px 20px;background:white;border:1px solid #ddd;border-radius:12px;font-weight:700}
 .gp-file:hover{border-color:#222}
-.gp-tag{background:#222;color:#ffcf00;font-size:11px;letter-spacing:1px;padding:6px 9px;border-radius:6px}
+.gp-tag{background:#222;color:#FABD00;font-size:11px;letter-spacing:1px;padding:6px 9px;border-radius:6px}
 
 @media(max-width:800px){
 .wrap{padding-left:20px;padding-right:20px}
@@ -277,17 +277,17 @@ dialog#detail h2{margin:0;padding:20px;font-size:18px;text-align:center;border-t
 dialog#detail #close{position:absolute;top:10px;right:10px;width:36px;height:36px;border:none;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:16px;cursor:pointer}
 
 /* Botão flutuante (só autorizados) */
-#btnUploadImagens{display:none;position:fixed;left:18px;bottom:18px;z-index:9999;padding:12px 18px;background:#ffcf00;color:#222;border:2px solid #222;border-radius:999px;font:700 14px Arial,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#btnUploadImagens{display:none;position:fixed;left:18px;bottom:18px;z-index:9999;padding:12px 18px;background:#FABD00;color:#222;border:2px solid #222;border-radius:999px;font:700 14px Arial,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #btnUploadImagens.on{display:inline-block}
 #btnUploadImagens:hover{background:#ffd83a}
 
 /* ---------- Painel admin (escondido por padrão) ---------- */
 #adminMateriais{display:none;margin:60px auto 20px;max-width:1000px;width:100%;border:2px solid #222;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.12);overflow:hidden}
 #adminMateriais.on{display:block}
-#adminMateriais .adm-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 26px;background:#222;color:#ffcf00}
+#adminMateriais .adm-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 26px;background:#222;color:#FABD00}
 #adminMateriais .adm-header h3{margin:0;font:700 20px Arial,sans-serif;letter-spacing:-.3px}
 #adminMateriais .adm-help{margin:4px 0 0;color:#cfcfcf;font-size:13px}
-#adminMateriais .adm-badge{padding:6px 12px;background:#ffcf00;color:#222;border-radius:999px;font:700 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+#adminMateriais .adm-badge{padding:6px 12px;background:#FABD00;color:#222;border-radius:999px;font:700 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
 #adminMateriais .adm-body{padding:26px}
 #adminMateriais .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 #adminMateriais .adm-card{min-width:0;margin:0 0 20px;padding:20px;border:1px solid #e6e6e6;border-radius:14px;background:#fafafa}
@@ -303,7 +303,7 @@ dialog#detail #close{position:absolute;top:10px;right:10px;width:36px;height:36p
 #adminMateriais .adm-actions>*{flex:1 1 auto;max-width:100%;margin-bottom:0}
 #adminMateriais button{padding:11px 16px;border:0;border-radius:10px;background:#222;color:#fff;font:700 13px Arial,sans-serif;cursor:pointer;transition:.15s;white-space:nowrap}
 #adminMateriais button:hover{opacity:.9}
-#adminMateriais button.adm-primary{background:#ffcf00;color:#222}
+#adminMateriais button.adm-primary{background:#FABD00;color:#222}
 #adminMateriais button.adm-primary:hover{background:#ffd83a;opacity:1}
 #adminMateriais button.adm-danger{background:#fde2e0;color:#a50e0e}
 #adminMateriais button:disabled{opacity:.5;cursor:default}
@@ -333,7 +333,7 @@ dialog#detail #close{position:absolute;top:10px;right:10px;width:36px;height:36p
 #adminMateriais .adm-checkboxes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 #adminMateriais .adm-checkboxes label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:#222;text-transform:none;letter-spacing:0;cursor:pointer}
 #adminMateriais .adm-checkboxes input{margin:0}
-#adminMateriais .adm-checkboxes label:has(input:checked){background:#ffcf00;border-color:#222}
+#adminMateriais .adm-checkboxes label:has(input:checked){background:#FABD00;border-color:#222}
 
 #adminMateriais .adm-publish{margin-top:24px;padding-top:20px;border-top:1px solid #eee}
 #adminMateriais .adm-publish button{width:100%;padding:15px;font-size:15px;border-radius:12px}

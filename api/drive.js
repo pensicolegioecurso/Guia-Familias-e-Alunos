@@ -366,7 +366,7 @@ module.exports = async function handler(req, res) {
         '<style>body{font:16px/1.5 Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;background:#fbfaf7;color:#222}' +
         '.box{background:#fff;border:1px solid #ddd;border-radius:14px;padding:28px}' +
         'pre{background:#f4f4f4;padding:12px;border-radius:8px;overflow:auto;font-size:12px;word-break:break-all}' +
-        '.btn{display:inline-block;padding:12px 20px;background:#ffcf00;color:#222;font-weight:700;border-radius:8px;text-decoration:none;margin-top:16px}</style></head><body>' +
+        '.btn{display:inline-block;padding:12px 20px;background:#FABD00;color:#222;font-weight:700;border-radius:8px;text-decoration:none;margin-top:16px}</style></head><body>' +
         '<div class="box"><h1>Google Drive conectado e testado!</h1>' +
         '<p>O upload de teste na pasta do Drive funcionou perfeitamente.</p>' +
         (savedLocally ? '<p><b>Local:</b> As credenciais já foram salvas no <code>.env</code> e ativadas automaticamente.</p>' : '') +

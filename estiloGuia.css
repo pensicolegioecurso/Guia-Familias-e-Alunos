@@ -1,7 +1,7 @@
 :focus-visible{outline:3px solid #135cc5;outline-offset:4px}
 
 /* ===== Páginas de orientação ===== */
-.guide-head{background:#ffcf00;padding:46px 0 40px;border-bottom:1px solid #20202022}
+.guide-head{background:#FABD00;padding:46px 0 40px;border-bottom:1px solid #20202022}
 .guide-width{max-width:860px;margin:auto;padding-left:28px;padding-right:28px}
 .guide-head p{font-size:18px;max-width:560px;margin:0}
 .guide-head .crumb{font-size:13px;max-width:none}
@@ -19,7 +19,7 @@
 .answer p,.answer li{color:#444}
 .steps{counter-reset:s;list-style:none;padding:0;margin:20px 0}
 .steps li{counter-increment:s;position:relative;padding:4px 0 18px 54px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:10px;background:#ffcf00;color:#222;display:grid;place-items:center;font-weight:700}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:10px;background:#FABD00;color:#222;display:grid;place-items:center;font-weight:700}
 .guide-link{display:inline-block;margin:6px 18px 6px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .guide-source{font-size:12px;color:#666;margin-top:40px}
 .back{display:inline-block;margin-top:22px;text-decoration:underline}
@@ -69,7 +69,7 @@ td,th{padding:14px;text-align:left;border-bottom:1px solid #ddd;vertical-align:t
 th{background:#f0ede5}
 .source{font-size:12px;color:#666}
 .source a{text-decoration:underline}
-.contact{background:#ffcf00;padding:35px;border-radius:12px}
+.contact{background:#FABD00;padding:35px;border-radius:12px}
 .contact h2{margin-top:0}
 
 @media(max-width:800px){

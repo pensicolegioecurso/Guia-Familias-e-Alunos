@@ -295,7 +295,7 @@ var BACKDROP={'Desfoque leve':'blur(6px)','Desfoque forte':'blur(14px)'};
 var OBJPOS={'Centro':'center','Topo':'top','Base':'bottom','Esquerda':'left','Direita':'right'};
 var PRESETS=[
   ['Cartão',{backgroundColor:'#ffffff',border:'1px solid #dddddd',borderRadius:'14px',padding:'24px',boxShadow:'0 2px 8px rgba(0,0,0,.12)'}],
-  ['Destaque amarelo',{backgroundColor:'#ffcf00',color:'#222222',borderRadius:'12px',padding:'22px'}],
+  ['Destaque amarelo',{backgroundColor:'#FABD00',color:'#222222',borderRadius:'12px',padding:'22px'}],
   ['Bloco escuro',{backgroundColor:'#222222',color:'#ffffff',borderRadius:'12px',padding:'24px'}],
   ['Contorno',{border:'2px solid #222222',borderRadius:'12px',padding:'20px'}],
   ['Vidro',{backgroundColor:'rgba(255,255,255,.25)',backdropFilter:'blur(10px)',webkitBackdropFilter:'blur(10px)',border:'1px solid rgba(255,255,255,.5)',borderRadius:'16px',padding:'22px'}],
@@ -464,7 +464,7 @@ var ST=[
       set:function(el,v){el.style.opacity=v===''?'':String(Math.max(0,Math.min(100,Number(v)))/100);}}
   ]},
   {t:'Degradê de fundo',f:[
-    {id:'g1',l:'Cor inicial',t:'col',def:'#ffcf00',manual:true},
+    {id:'g1',l:'Cor inicial',t:'col',def:'#FABD00',manual:true},
     {id:'g2',l:'Cor final',t:'col',def:'#222222',manual:true},
     {id:'ga',l:'Ângulo (graus)',t:'num',min:0,max:360,def:'135',manual:true}
   ],b:[['Aplicar degradê',applyGrad],['Remover degradê',clearGrad]]},
@@ -894,7 +894,7 @@ var PGF=[
   {k:'tx',l:'Cor do texto',t:'col',def:'#202020'},
   {k:'hd',l:'Cor dos títulos',t:'col',def:'#202020'},
   {k:'lk',l:'Cor dos links no texto',t:'col',def:'#135cc5'},
-  {k:'ac',l:'Cor principal (amarelo)',t:'col',def:'#ffcf00'},
+  {k:'ac',l:'Cor principal (amarelo)',t:'col',def:'#FABD00'},
   {k:'bt',l:'Cor dos botões',t:'col',def:'#222222'},
   {k:'ff',l:'Fonte geral',t:'sel',map:FONTMAP,def:''},
   {k:'fs',l:'Tamanho base (px)',t:'num',min:10,max:28,def:''},
